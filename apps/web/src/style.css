@@ -1,0 +1,450 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --paper: #080b13;
+  --ink: #f4f3ef;
+  --west: color-mix(in srgb, #080e20, #10243b var(--boston-light, 0%));
+  --east: color-mix(in srgb, #111127, #202039 var(--nepal-light, 0%));
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  touch-action: pinch-zoom;
+  cursor: pointer; /* a click anywhere on the scene opens the introduction */
+}
+footer {
+  background: linear-gradient(to right, var(--west) 34%, var(--east) 66%);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.horizon {
+  position: absolute;
+  inset-block: 0;
+  width: 100%;
+}
+.nepal {
+  right: 0;
+  --accent: #ef8184;
+}
+.boston {
+  left: 0;
+  --accent: #8ebeff;
+}
+footer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  contain: size;
+}
+.horizon canvas {
+  opacity: 0.94;
+}
+#sky {
+  position: absolute;
+  inset: 0;
+}
+.nepal .clock {
+  --paper: var(--east);
+  right: 0;
+}
+.nepal time::before {
+  order: 1;
+}
+.boston .clock {
+  left: 0;
+}
+.clock {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  margin: 0 24px;
+  --paper: var(--west);
+  text-shadow: 0 1px 3px var(--paper);
+  isolation: isolate;
+  white-space: nowrap;
+  gap: 0.85rem;
+  color: #f4f3ef;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+h1,
+.menu,
+.clock {
+  line-height: 1.6;
+  font-weight: 500;
+  font-family: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  letter-spacing: 0.14em;
+}
+h1::before,
+.clock::before {
+  content: "";
+  position: absolute;
+  inset: -10px -16px;
+  background: var(--paper);
+  filter: blur(9px);
+  z-index: -1;
+}
+time {
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: inherit;
+  letter-spacing: 0.05em;
+}
+time::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent);
+}
+/* Name and links sit in the top corners, set like the clocks below. */
+h1,
+nav {
+  position: fixed;
+  top: max(24px, env(safe-area-inset-top));
+  z-index: 1;
+  margin: 0 24px;
+}
+h1,
+.menu {
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+h1 {
+  --paper: var(--west);
+  left: 0;
+  font-weight: 700;
+  text-shadow: 0 1px 3px var(--paper);
+  pointer-events: none; /* clicks around the name reach the scene */
+}
+h1 button {
+  position: relative;
+  margin: -12px -14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 21px;
+  transition: font-size 200ms ease;
+}
+h1 button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 10px;
+  height: 1px;
+  background: linear-gradient(to right, currentColor 55%, transparent 55%) left / 7px 100% round;
+  opacity: 0.5;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  h1 button:hover {
+    font-size: 14px;
+  }
+}
+.menu button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  outline-offset: -2px;
+}
+.menu button svg {
+  width: 16px;
+  height: 16px;
+}
+.menu :is(h2, p, ul) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+/* Centered dialog on the same dark panel as the time dial. */
+.menu {
+  --soft: color-mix(in srgb, var(--ink) 74%, transparent);
+  inset: 0;
+  width: min(56ch + 64px, 100% - 28px);
+  max-height: calc(100svh - 28px);
+  margin: auto;
+  padding: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: #0e121cf2;
+  outline: none;
+  cursor: auto;
+}
+.menu::backdrop {
+  background: rgb(8 11 19 / 70%);
+}
+.menu button {
+  position: absolute;
+  top: 16px;
+  right: 15px;
+  margin: 0;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 2.5ch;
+}
+.portrait {
+  flex: none;
+  width: 110px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.portrait img {
+  display: block;
+  width: 135%;
+  height: auto;
+  margin: -5% 0 0 -13%;
+}
+.menu strong {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.menu p {
+  margin-top: 10px;
+  text-wrap: pretty;
+}
+.menu ul {
+  margin-top: 22px;
+}
+.menu p a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  text-underline-offset: 4px;
+}
+.menu p a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+.social-links {
+  display: flex;
+  gap: 1ch;
+  margin: 12px -1ch -8px;
+}
+.social-links .source {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.social-links a {
+  padding: 8px 1ch;
+  color: var(--soft);
+  text-decoration: none;
+}
+.social-links a:is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Name, dotted leader, description. The whole row is the link. */
+.menu li a {
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+  padding-block: 4px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.menu li a::before {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 2px;
+  background: radial-gradient(circle, var(--soft) 1px, transparent 1.3px) right / 6px 2px repeat-x;
+  translate: 0 -3px;
+}
+.menu li a span {
+  order: 2;
+  color: var(--soft);
+}
+.menu b {
+  font-weight: inherit;
+}
+.menu li a:is(:hover, :focus-visible) :is(b, span) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.menu b svg {
+  display: none;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.5em;
+  vertical-align: -0.04em;
+  fill: currentColor;
+}
+nav {
+  right: 0;
+}
+nav ul {
+  display: flex;
+  margin: -12px -14px; /* icons line up with the corner, targets reach past it */
+  padding: 0;
+  list-style: none;
+}
+nav a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  border-radius: 50%;
+}
+nav svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  filter: drop-shadow(0 0 2px #0b1730) drop-shadow(0 0 5px #0b1730);
+}
+nav a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  outline-offset: -2px;
+}
+
+/* On a phone Boston fills the page, with the stupa close up in front. */
+@media (max-width: 760px) {
+  .clock {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px);
+    margin-inline: 14px;
+    letter-spacing: 0.08em;
+  }
+  .clock,
+  time {
+    gap: 7px;
+    font-size: 10px;
+  }
+  h1,
+  nav {
+    top: max(18px, env(safe-area-inset-top));
+    margin-inline: 14px;
+  }
+  .menu {
+    padding: 28px 20px;
+    font-size: min(13px, 3.55vw); /* keeps the longest row on one line at 320px */
+  }
+  .menu button {
+    top: 12px;
+    right: 7px;
+  }
+}
+
+@media (max-width: 480px) {
+  .menu {
+    padding-top: 52px;
+  }
+  .intro {
+    gap: 1.75ch;
+  }
+  .portrait {
+    width: clamp(96px, 30vw, 120px);
+  }
+}
+
+.timeline {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  bottom: max(11px, calc(env(safe-area-inset-bottom) - 13px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(310px, 36vw);
+  height: 44px;
+  background: #0e121ce8;
+  border-radius: 6px;
+}
+.dial {
+  flex: 1;
+  height: 92px;
+  margin-top: -28px;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  user-select: none;
+  cursor: grab;
+  position: relative;
+}
+.dial:active {
+  cursor: grabbing;
+}
+.dial::before,
+.dial::after {
+  content: "";
+  position: absolute;
+  top: 60px;
+  transform: translateY(-50%);
+  inset-inline: 0;
+  mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent);
+}
+.dial::before {
+  --shift: calc(50% + 20px + var(--offset, 0px));
+  height: 14px;
+  background:
+    linear-gradient(to right, #e0e7f3 1px, transparent 1px) var(--shift) center / 40px 14px repeat-x,
+    linear-gradient(to right, #98a9c4 1px, transparent 1px) var(--shift) center / 8px 7px repeat-x;
+}
+/* Live time is a single mark on the scale, even after scrolling a full day. */
+.dial::after {
+  height: 24px;
+  background: linear-gradient(var(--ink), var(--ink)) calc(50% + var(--offset, 0px)) center / 2px
+    100% no-repeat;
+}
+.dial:focus-visible:not(.pointer-focus)::before {
+  box-shadow: 0 10px 0 -6px var(--ink);
+}
+.timeline button {
+  -webkit-tap-highlight-color: transparent;
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.timeline button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.playback:not(.playing) .pause,
+.playback.playing .play {
+  display: none;
+}
+@media (max-width: 760px) {
+  .timeline {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100% - 28px);
+  }
+}

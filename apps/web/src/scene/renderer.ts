@@ -1,0 +1,239 @@
+import { getMoonIllumination, getPosition } from "suncalc";
+import { camera, reduced } from "./camera";
+import { compile } from "./program";
+import { shaders } from "./shaders";
+
+const cities = {
+  boston: { latitude: 42.3601, longitude: -71.0589 },
+  nepal: { latitude: 27.7172, longitude: 85.324 },
+};
+const midpoint = (cities.nepal.longitude + cities.boston.longitude) / 2;
+
+function clock(footer: HTMLElement, id: keyof typeof cities) {
+  const time = footer.querySelector<HTMLTimeElement>(`.${id} time`)!;
+  const display = new Intl.DateTimeFormat("en-US", {
+    timeZone: time.dataset.zone,
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const { latitude, longitude } = cities[id];
+  const sun = new Float32Array(2);
+  return {
+    sun,
+    update(date: Date) {
+      time.dateTime = date.toISOString();
+      time.textContent = display.format(date).padStart(8, "\u2007");
+      const altitude = getPosition(date, latitude, longitude).altitude;
+      const progress = Math.max(0, Math.min(1, (altitude + 8) / 21));
+      const light = progress * progress * (3 - 2 * progress);
+      document.documentElement.style.setProperty(`--${id}-light`, `${light * 100}%`);
+      sun.set([altitude, light]);
+    },
+  };
+}
+
+export function mountScene(footer: HTMLElement) {
+  const events = new AbortController();
+  const { signal } = events;
+  const lunarLight = new Float32Array(2);
+  const bodies = new Float32Array(4);
+  const clocks = { boston: clock(footer, "boston"), nepal: clock(footer, "nepal") };
+  let frame = 0;
+  let last = 0;
+  let date = new Date();
+  let view = camera(innerWidth / innerHeight);
+
+  // Separate transparent layers preserve the dot edges and let the sky
+  // stay cached while only the foreground objects are moving.
+  function layer(id: keyof typeof shaders) {
+    const canvas = footer.querySelector<HTMLCanvasElement>(`#${id}`)!;
+    const sky = id === "sky";
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: !sky });
+    if (!gl) {
+      return;
+    }
+    const { vertex, fragment } = shaders[id];
+    function setup() {
+      if (!gl) {
+        return;
+      }
+      const program = compile(gl, vertex, fragment);
+      if (!program) {
+        return;
+      }
+      if (!sky) {
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
+      const uniform = (name: string) => gl.getUniformLocation(program, name);
+      return {
+        program,
+        uniform,
+        time: uniform("time"),
+        bodies: uniform("bodies"),
+        lunarLight: uniform("lunarLight"),
+        sun: uniform("sunPosition"),
+      };
+    }
+    let shader = setup();
+    let count = 3;
+    canvas.addEventListener(
+      "webglcontextlost",
+      (event) => {
+        event.preventDefault();
+        shader = undefined;
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "webglcontextrestored",
+      () => {
+        shader = setup();
+        refresh();
+      },
+      { signal },
+    );
+    return {
+      resize(page: DOMRect, cols: number, rows: number) {
+        if (!shader || !gl) {
+          return;
+        }
+        const { uniform } = shader;
+        const scale = Math.min(devicePixelRatio, 2);
+        const box = canvas.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.round(box.width * scale));
+        canvas.height = Math.max(1, Math.round(box.height * scale));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uniform("resolution"), canvas.width, canvas.height);
+        gl.uniform1f(uniform("portrait"), view.portrait);
+        gl.uniform1f(uniform("pageAspect"), page.width / page.height);
+        if (id === "sky") {
+          gl.uniform1f(uniform("horizon"), view.horizon);
+          return;
+        }
+        const pose = view[id];
+        const layerCols = Math.round((cols * box.width) / page.width);
+        count = layerCols * rows;
+        gl.uniform2f(uniform("ascii_samples"), layerCols, rows);
+        gl.uniform4f(uniform("camera"), pose.height, view.lens, view.horizon, view.shore);
+        gl.uniform4f(
+          uniform("framing"),
+          pose.center,
+          pose.depth,
+          view.mountains.center,
+          view.mountains.scale,
+        );
+        gl.uniform4f(
+          uniform("span"),
+          (box.left - page.left) / page.width,
+          (page.bottom - box.bottom) / page.height,
+          box.width / page.width,
+          box.height / page.height,
+        );
+      },
+      draw(seconds: number) {
+        if (!shader || !gl) {
+          return;
+        }
+        gl.uniform4fv(shader.bodies, bodies);
+        gl.uniform2fv(shader.lunarLight, lunarLight);
+        if (id !== "sky") {
+          gl.uniform2fv(shader.sun, clocks[id].sun);
+          gl.uniform1f(shader.time, seconds);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+        gl.drawArrays(sky ? gl.TRIANGLES : gl.POINTS, 0, count);
+      },
+      dispose() {
+        if (shader) {
+          gl?.deleteProgram(shader.program);
+        }
+      },
+    };
+  }
+
+  const sky = layer("sky");
+  const background = layer("boston");
+  const foreground = layer("nepal");
+
+  function paint(now: number) {
+    const seconds = reduced.matches ? 20 : now / 1000;
+    background?.draw(seconds);
+    foreground?.draw(seconds);
+  }
+
+  function render(next: Date) {
+    date = next;
+    const { arc, portrait } = view;
+    // Follow the shorter arc toward Boston noon as the sky narrows.
+    // Add one turn before blending so the sun never travels a day backwards.
+    const turn =
+      date.getTime() / 86_400_000 +
+      (midpoint / 360 + 0.5) * (1 - portrait) +
+      (1 + cities.boston.longitude / 360) * portrait;
+    const sun = turn - Math.floor(turn);
+    const moon = (sun + 0.5) % 1;
+    bodies.set([sun, arc(sun), moon, arc(moon)]);
+    // The date sets the illuminated area. The sky shader aims it toward the sun.
+    const { fraction } = getMoonIllumination(date);
+    const facing = 2 * fraction - 1;
+    lunarLight.set([Math.sqrt(Math.max(0, 1 - facing * facing)), facing]);
+    clocks.boston.update(date);
+    clocks.nepal.update(date);
+    sky?.draw(0);
+    last = performance.now();
+    paint(last);
+  }
+
+  function animate(now: number) {
+    frame = requestAnimationFrame(animate);
+    const interval = 1000 / 24;
+    if (now - last < interval) {
+      return;
+    }
+    last = now - ((now - last) % interval);
+    paint(now);
+  }
+
+  function refresh() {
+    cancelAnimationFrame(frame);
+    if (document.hidden) {
+      return;
+    }
+    const page = footer.getBoundingClientRect();
+    if (!page.width || !page.height) {
+      return;
+    }
+    view = camera(page.width / page.height);
+    const cell = Math.max(2, Math.min(6, page.height / view.rows));
+    const cols = Math.max(1, Math.round(page.width / cell));
+    const rows = Math.max(1, Math.round(page.height / cell));
+    // Snap the foreground edge to the same dot grid as the river below it.
+    const bank = footer.querySelector<HTMLElement>(".nepal")!;
+    bank.style.width = `${(Math.round(view.foreground * cols) * page.width) / cols}px`;
+    for (const pass of [sky, background, foreground]) {
+      pass?.resize(page, cols, rows);
+    }
+    render(date);
+    if (!reduced.matches) {
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  const observer = new ResizeObserver(refresh);
+  observer.observe(footer);
+  document.addEventListener("visibilitychange", refresh, { signal });
+  reduced.addEventListener("change", refresh, { signal });
+  refresh();
+  return {
+    render,
+    dispose() {
+      observer.disconnect();
+      events.abort();
+      cancelAnimationFrame(frame);
+      for (const pass of [sky, background, foreground]) {
+        pass?.dispose();
+      }
+    },
+  };
+}

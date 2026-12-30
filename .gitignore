@@ -1,0 +1,41 @@
+# Local reference repositories
+/.repos/
+
+# Dependencies and generated output across workspaces
+node_modules/
+.pnpm-store/
+.vite/
+.vite-plus/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Logs and local configuration
+logs/
+*.log
+*.local
+.env
+.env.*
+!.env.example
+
+# Editor and operating system files
+**/.vscode/*
+!**/.vscode/settings.json
+!**/.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# AI agent worktrees
+.claude/worktrees/
+
+# Local agent instructions
+/AGENTS.md
+
+# Local project documentation
+/README.md
