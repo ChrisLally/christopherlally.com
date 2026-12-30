@@ -1,7 +1,3 @@
-import "@fontsource/geist-mono/latin-400.css";
-import "@fontsource/geist-mono/latin-500.css";
-import "@fontsource/geist-mono/latin-700.css";
-import "./style.css";
 import { mountScene } from "./scene/renderer";
 import { mountTimeline } from "./timeline";
 

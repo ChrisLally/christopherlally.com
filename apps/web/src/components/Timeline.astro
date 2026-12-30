@@ -1,0 +1,38 @@
+<div class="timeline">
+  <button class="playback" type="button" title="Play" aria-label="Play">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path class="play" d="M6 4Q6 2.5 7.4 3.3L21 12 7.4 20.7Q6 21.5 6 20Z" />
+      <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+    </svg>
+  </button>
+  <div
+    class="dial"
+    role="slider"
+    tabindex="0"
+    aria-label="Preview time in both cities"
+    aria-valuenow="0"
+    aria-valuemin="-720"
+    aria-valuemax="720"
+  ></div>
+  <button
+    class="reset"
+    type="button"
+    title="Return to live time"
+    aria-label="Return to live time"
+    disabled
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7" />
+    </svg>
+  </button>
+</div>

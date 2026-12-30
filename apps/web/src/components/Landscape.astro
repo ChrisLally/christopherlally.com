@@ -1,0 +1,20 @@
+---
+import Timeline from "./Timeline.astro";
+---
+
+<footer>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="horizon boston">
+    <canvas id="boston" aria-hidden="true"></canvas>
+    <span class="clock">
+      Boston <time data-zone="America/New_York"></time>
+    </span>
+  </div>
+  <div class="horizon nepal">
+    <canvas id="nepal" aria-hidden="true"></canvas>
+    <span class="clock">
+      <time data-zone="Asia/Kathmandu"></time> Kathmandu
+    </span>
+  </div>
+  <Timeline />
+</footer>

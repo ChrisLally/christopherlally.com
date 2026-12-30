@@ -5,15 +5,17 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "build": "tsc && vp build",
-    "preview": "vp preview"
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
   },
   "dependencies": {
     "@fontsource/geist-mono": "catalog:",
+    "astro": "catalog:",
     "suncalc": "catalog:"
   },
   "devDependencies": {
+    "@astrojs/check": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

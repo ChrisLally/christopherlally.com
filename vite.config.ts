@@ -17,6 +17,7 @@ export default defineConfig({
       "vite-plus/prefer-vite-plus-imports": "error",
     },
     overrides: [
+      { files: ["**/*.astro"], globals: { Astro: "readonly" } },
       { files: ["**/*.svelte", "**/*.svelte.ts", "**/*.svelte.js"], env: { svelte: true } },
       { files: ["**/*.vue"], env: { vue: true } },
     ],
