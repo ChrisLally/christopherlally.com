@@ -1,11 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">
-  <g fill="#fff">
-    <circle cx="44.89" cy="42.39" r="6.55"/>
-    <circle cx="30.77" cy="48.00" r="6.55"/>
-    <circle cx="16.78" cy="42.06" r="6.55"/>
-    <circle cx="11.00" cy="28.00" r="6.55"/>
-    <circle cx="16.78" cy="13.94" r="6.55"/>
-    <circle cx="30.77" cy="8.00" r="6.55"/>
-    <circle cx="44.89" cy="13.61" r="6.55"/>
-  </g>
+  <style>
+    circle { fill: #000; }
+    @media (prefers-color-scheme: dark) {
+      circle { fill: #fff; }
+    }
+  </style>
+  <circle cx="44.89" cy="42.39" r="6.55"/>
+  <circle cx="30.77" cy="48.00" r="6.55"/>
+  <circle cx="16.78" cy="42.06" r="6.55"/>
+  <circle cx="11.00" cy="28.00" r="6.55"/>
+  <circle cx="16.78" cy="13.94" r="6.55"/>
+  <circle cx="30.77" cy="8.00" r="6.55"/>
+  <circle cx="44.89" cy="13.61" r="6.55"/>
 </svg>
