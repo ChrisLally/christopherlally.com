@@ -24,7 +24,7 @@ vec4 shadeSurface(Hit hit, vec3 rd, vec2 uv, vec3 air,
   if (hit.kind == PLAZA) {
     // Worn brick, with paler stone where the pilgrims walk.
     float path = smoothstep(41.0, 48.0, r) * (1.0 - smoothstep(54.0, 68.0, r));
-    vec3 brick = mix(vec3(0.62, 0.45, 0.40), vec3(0.78, 0.66, 0.58), path);
+    vec3 brick = mix(vec3(0.73, 0.38, 0.26), vec3(0.86, 0.64, 0.45), path);
     albedo = mix(brick, vec3(0.36, 0.34, 0.38), smoothstep(72.0, 116.0, r));
     {
       // Let the river show through the wet stones without a second dark
@@ -49,11 +49,11 @@ vec4 shadeSurface(Hit hit, vec3 rd, vec2 uv, vec3 air,
     // A saffron crown, poured over the whitewash in petals.
     float around = atan(hit.local.z, hit.local.x);
     float petal = 0.74 - 0.13 * abs(cos(around * 5.0));
-    if (hit.local.y > petal) albedo = vec3(1.0, 0.80, 0.46);
+    if (hit.local.y > petal) albedo = vec3(1.0, 0.72, 0.21);
     glow = lamp * dark * 0.24 * (1.0 - hit.local.y);
     weight = 0.12;
   } else if (hit.kind == FACE) {
-    albedo = vec3(1.0, 0.86, 0.55);
+    albedo = vec3(1.0, 0.81, 0.38);
     // Lids, brows and the curl that stands in for a nose. Strokes are one
     // dot thick, so the gaze reads the same on every screen.
     vec2 f = vec2(hit.local.x, hit.local.y - 37.0);
@@ -88,7 +88,7 @@ vec4 shadeSurface(Hit hit, vec3 rd, vec2 uv, vec3 air,
       if (window && lit > 0.42) glow = lamp * windowAt(fract(lit * 57.0), kathmanduNoon) * 0.85;
     }
   } else if (hit.kind == TOWN) {
-    vec3 brick = mix(vec3(0.70, 0.43, 0.36), vec3(0.88, 0.76, 0.66), fract(hit.seed * 9.1));
+    vec3 brick = mix(vec3(0.81, 0.36, 0.23), vec3(0.97, 0.72, 0.51), fract(hit.seed * 9.1));
     albedo = hit.normal.y > 0.5 ? mix(brick, vec3(0.62, 0.62, 0.66), 0.5) : brick * 0.92;
     float lit = randAt(floor(uv * ascii_samples) + 3.0);
     if (hit.normal.y < 0.5 && lit > 0.72) glow = lamp * windowAt(fract(lit * 57.0), kathmanduNoon) * 0.75;
@@ -96,12 +96,12 @@ vec4 shadeSurface(Hit hit, vec3 rd, vec2 uv, vec3 air,
     albedo = vec3(0.24, 0.40, 0.32);
   }
   vec3 c = light(albedo, hit.normal, shadow) + glow;
-  if (hit.kind == DOME || hit.kind == LIME) c *= mix(0.95, 0.87, daylight);
+  if (hit.kind == DOME || hit.kind == LIME) c *= mix(0.95, 0.96, daylight);
   if (hit.kind == LIME && hit.normal.y < 0.5)
     c += vec3(0.14, 0.15, 0.19) * (0.35 + 0.65 * daylight);
   float haze = 1.0 - exp(-max(0.0, hit.t - 170.0) / 430.0);
   vec3 veil = hillside(air, 0.42);
-  c = mix(c, veil, haze * mix(0.84, 0.55, daylight));
+  c = mix(c, veil, haze * mix(0.84, 0.42, daylight));
   behindDots = mix(behindDots, veil * 0.34, haze);
   if (bank) {
     // Match the light between the river dots as the bank fades in.

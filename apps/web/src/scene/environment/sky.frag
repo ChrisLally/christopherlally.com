@@ -11,7 +11,11 @@ float lunarSurface(vec2 p) {
   vec2 q = p + 0.11 * sin(p.yx * 6.0 + sin(p * 9.0));
   float folds = sin(dot(q, vec2(4.2, 2.1))) + 0.55 * cos(7.0*q.y - 2.0*q.x)
               + 0.25 * sin(dot(q, vec2(12.0, -9.0)));
-  return 1.0 - 0.052 * smoothstep(-0.35, 1.35, folds);
+  float seas = smoothstep(-0.35, 1.35, folds);
+  // Keep the craters softer than the broad variations in the lunar seas.
+  float craters = 1.0 - smoothstep(0.04, 0.14, length(p - vec2(-0.32, -0.42)));
+  craters += 1.0 - smoothstep(0.02, 0.10, length(p - vec2(0.43, 0.31)));
+  return 1.0 - 0.085 * seas - 0.025 * craters;
 }
 
 void main() {
@@ -23,9 +27,9 @@ void main() {
 
   // The halftone dots supply most of the light. This is the air between them.
   vec3 air = atmosphere(page, above);
-  vec3 c = air * mix(vec3(0.27, 0.29, 0.34), vec3(0.40, 0.50, 0.57), day);
+  vec3 c = air * mix(vec3(0.27, 0.29, 0.34), vec3(0.46, 0.57, 0.68), day);
   vec3 ground = mix(mix(vec3(0.031, 0.055, 0.125), vec3(0.067, 0.067, 0.153), place),
-    mix(vec3(0.063, 0.141, 0.231), vec3(0.125, 0.125, 0.224), place), day * 0.68);
+    mix(vec3(0.025, 0.16, 0.30), vec3(0.13, 0.10, 0.25), place), day * 0.68);
   // Keep the gaps under the skyline cool. Ease back into the sunlit air
   // above the foothills without drawing a line across the horizon.
   float height = page.y - horizon;
@@ -41,6 +45,8 @@ void main() {
   float edge = max(pixel, 0.055 * discRadius);
   float outside = max(0.0, r - discRadius);
   float sunGlow = smoothstep(0.0, 0.025, min(bodies.x, 1.0 - bodies.x));
+  // Let the low sun warm the gaps between sky dots, keeping the terrain cool.
+  c.r += 0.13 * low * smoothstep(0.0, 0.32, day) * air.r * smoothstep(0.0, 0.24, above);
   c += limb * sunGlow * 0.28 * exp(-outside * 65.0);
   vec3 sun = mix(core, limb, pow(min(r / discRadius, 1.0), 2.4));
   c = mix(c, sun, 1.0 - smoothstep(discRadius - edge, discRadius + edge, r));

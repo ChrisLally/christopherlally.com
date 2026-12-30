@@ -8,14 +8,15 @@ vec4 range(vec2 uv, vec4 paint) {
   lampAltitude = mix(valleyLight(page.x), lampAltitude, portrait);
   twilight = exp(-pow(abs(altitudeAt(page))/9.0,2.0));
   vec3 air = atmosphere(vec2(page.x,horizon),0.04);
-  // Crop the desktop range with the same scale on both axes. Only the
-  // western foothills taper away behind the city.
+  // On narrow screens let the ridge rise only beyond the Boston skyline.
   float scale = framing.w;
   float rise = (uv.y-horizon)/scale;
-  float ridgeX = (uv.x-framing.z)*aspect/scale + 0.147*portrait;
-  float foothills = smoothstep(mix(0.24,0.36,portrait),mix(0.48,0.62,portrait),uv.x);
+  float ridgeX = (uv.x-framing.z)*aspect/scale;
+  float foothills = smoothstep(-0.82,-0.316,ridgeX);
+  float eastern = smoothstep(-0.045,0.125,ridgeX);
+  float relief = mix(1.0,eastern,smoothstep(0.0,0.9,portrait));
   vec4 found = paint;
-  if (foothills>0.0) found = peaks(rise/foothills,ridgeX,paint,air);
+  if (foothills>0.0 && relief>0.0) found = peaks(rise/foothills,ridgeX,relief,paint,air);
   if (found!=paint) found.a += 0.10*(1.0-portrait);
   float right = smoothstep(mix(0.26,0.36,portrait),mix(0.54,0.95,portrait),uv.x);
   vec2 cell = floor(uv*ascii_samples);
@@ -36,7 +37,8 @@ vec4 range(vec2 uv, vec4 paint) {
       found.rgb = mix(found.rgb,brick*mix(0.36,1.12,daylight),0.87);
       if (randAt(cell+7.0)<0.38) {
         float glow = windowAt(randAt(cell+23.0),kathmanduNoon);
-        found = mix(found,vec4(1.0,0.66,0.32,0.92),0.85*glow);
+        vec3 pane = mix(vec3(1.0,0.66,0.32),vec3(1.38,0.84,0.32),daylight);
+        found = mix(found,vec4(pane,0.92),0.85*glow);
       }
     }
   }

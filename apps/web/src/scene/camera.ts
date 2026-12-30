@@ -18,7 +18,7 @@ export function camera(aspect: number) {
     shore: blend(0.553, 0.54),
     boston: { height: 47, center: blend(0.204, 0.31), depth: 0 },
     nepal: { height: blend(47, 72), center: 1 - blend(0.222, 0.16) / foreground, depth: -112 },
-    mountains: { center: blend(0.63, 0.73), scale: blend(0.76, 0.68) },
+    mountains: { center: blend(0.63, 0.69), scale: blend(0.76, 0.61) },
     arc: (x: number) =>
       blend(0.905 - 0.11 * (2 * x - 1) ** 2, 0.885 - 0.085 * Math.min(1.5, (4 * x - 2) ** 2)),
   };
