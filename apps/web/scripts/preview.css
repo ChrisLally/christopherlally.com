@@ -1,0 +1,52 @@
+header,
+.timeline,
+.clock::before {
+  display: none;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding-bottom: 48px;
+  background:
+    radial-gradient(ellipse at center, #060c1bf5 5%, #060c1b99 35%, transparent 73%),
+    linear-gradient(transparent 72%, #060c1bcf);
+  color: #f9f9fa;
+  font: 700 66px/1 "Geist Mono";
+  letter-spacing: -3px;
+  text-shadow: 0 3px 20px #070d1e;
+}
+
+.portrait {
+  width: 184px;
+  margin-bottom: 22px;
+}
+
+small {
+  margin-top: 15px;
+  color: #ffffffdf;
+  font: 400 24px "Geist Mono";
+  letter-spacing: normal;
+}
+
+.clock {
+  bottom: 36px;
+  margin-inline: 44px;
+  font-size: 22px;
+  line-height: normal;
+  gap: 16px;
+}
+
+.clock time {
+  font-size: 0;
+  gap: 0;
+}
+
+.clock time::before {
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 15px var(--accent);
+}

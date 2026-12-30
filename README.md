@@ -11,6 +11,8 @@ pnpm install
 pnpm dev
 ```
 
+Run `pnpm preview:generate` with Google Chrome installed to refresh the social sharing image in `apps/web/public/preview.png`.
+
 ## License
 
 [MIT](LICENSE)

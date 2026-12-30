@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "preview:generate": "astro build && node scripts/generate-preview.mjs",
     "build": "astro check && astro build",
     "preview": "astro preview"
   },
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
+    "playwright-core": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
