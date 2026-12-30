@@ -1,7 +1,14 @@
 import { reduced } from "./scene/camera";
 
+// Compare local calendar dates without counting 23- or 25-hour days as fractions.
+function localDay(date: Date) {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+}
+
 export function mountTimeline(render: (date: Date) => void) {
   const dial = document.querySelector<HTMLElement>(".dial")!;
+  const ticks = dial.querySelector<HTMLElement>(".ticks")!;
+  const dayOffset = dial.querySelector<HTMLElement>(".day-offset")!;
   const playback = document.querySelector<HTMLButtonElement>(".playback")!;
   const live = document.querySelector<HTMLButtonElement>(".reset")!;
   const playSpeed = 1440 / 36_000; // one day in 36 seconds
@@ -59,6 +66,32 @@ export function mountTimeline(render: (date: Date) => void) {
     update();
   }
 
+  function showDay(label: string) {
+    if (dayOffset.textContent === label) {
+      return;
+    }
+
+    const fade = { duration: 220, easing: "ease-in-out" };
+    if (dayOffset.textContent && !reduced.matches) {
+      // Let the previous number fade from its current opacity, even on reversal.
+      const outgoing = document.createElement("span");
+      outgoing.className = dayOffset.className;
+      outgoing.setAttribute("aria-hidden", "true");
+      outgoing.textContent = dayOffset.textContent;
+      const opacity = getComputedStyle(dayOffset).opacity;
+      dayOffset.after(outgoing);
+      outgoing.animate([{ opacity }, { opacity: 0 }], fade).onfinish = () => outgoing.remove();
+    }
+    dayOffset.textContent = label;
+    ticks.classList.toggle("show-day", Boolean(label));
+    if (label) {
+      ticks.style.setProperty("--day-gap", `${label.length * 4 + 6}px`);
+      if (!reduced.matches) {
+        dayOffset.animate([{ opacity: 0 }, { opacity: 1 }], fade);
+      }
+    }
+  }
+
   function step(now: number) {
     const elapsed = Math.min(64, now - (previous || now - 16));
     previous = now;
@@ -88,17 +121,22 @@ export function mountTimeline(render: (date: Date) => void) {
         }
       }
     }
-    const date = new Date(Date.now() + shown * 60_000);
+    const today = new Date();
+    const date = new Date(today.getTime() + shown * 60_000);
+    const days = localDay(date) - localDay(today);
+    showDay(days === 0 ? "" : days > 0 ? `+${days}` : `−${-days}`);
     render(date);
     const value = Math.round(shown);
-    dial.style.setProperty("--offset", `${-shown / minutesPerPixel}px`);
+    ticks.style.setProperty("--offset", `${-shown / minutesPerPixel}px`);
     dial.setAttribute("aria-valuemin", String(value - 720));
     dial.setAttribute("aria-valuemax", String(value + 720));
     dial.setAttribute("aria-valuenow", String(value));
-    dial.setAttribute(
-      "aria-valuetext",
-      Array.from(document.querySelectorAll(".clock"), (clock) => clock.textContent).join(", "),
-    );
+    const clocks = Array.from(document.querySelectorAll(".clock"), (clock) => clock.textContent);
+    if (days) {
+      const count = Math.abs(days);
+      clocks.push(`${count} day${count === 1 ? "" : "s"} ${days > 0 ? "ahead" : "back"}`);
+    }
+    dial.setAttribute("aria-valuetext", clocks.join(", "));
     live.disabled = !playing && !target && !velocity;
     if (!playing && shown === target && !velocity) {
       frame = 0;

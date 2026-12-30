@@ -431,19 +431,59 @@ nav a:is(:hover, :focus-visible) {
   cursor: grab;
   position: relative;
 }
+.ticks {
+  position: absolute;
+  inset: 0;
+}
 .dial:active {
   cursor: grabbing;
 }
-.dial::before,
-.dial::after {
+@property --center-ticks {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.ticks::before,
+.ticks::after {
+  --day-gap-width: var(--day-gap, 14px);
+  --center-color: rgb(0 0 0 / var(--center-ticks));
   content: "";
   position: absolute;
   top: 60px;
   transform: translateY(-50%);
   inset-inline: 0;
-  mask-image: linear-gradient(to right, transparent, black 22% 78%, transparent);
+  mask-image:
+    linear-gradient(to right, transparent, black 22% 78%, transparent),
+    linear-gradient(
+      to right,
+      black calc(50% - var(--day-gap-width) - 8px),
+      var(--center-color) calc(50% - var(--day-gap-width)),
+      var(--center-color) calc(50% + var(--day-gap-width)),
+      black calc(50% + var(--day-gap-width) + 8px)
+    );
+  mask-composite: intersect;
 }
-.dial::before {
+.day-offset {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ticks.show-day::before,
+.ticks.show-day::after {
+  --center-ticks: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticks::before,
+  .ticks::after {
+    transition: --center-ticks 220ms ease-in-out;
+  }
+}
+.ticks::before {
   --shift: calc(50% + 20px + var(--offset, 0px));
   height: 14px;
   background:
@@ -451,12 +491,12 @@ nav a:is(:hover, :focus-visible) {
     linear-gradient(to right, #98a9c4 1px, transparent 1px) var(--shift) center / 8px 7px repeat-x;
 }
 /* Live time is a single mark on the scale, even after scrolling a full day. */
-.dial::after {
+.ticks::after {
   height: 24px;
   background: linear-gradient(var(--ink), var(--ink)) calc(50% + var(--offset, 0px)) center / 2px
     100% no-repeat;
 }
-.dial:focus-visible:not(.pointer-focus)::before {
+.dial:focus-visible:not(.pointer-focus) .ticks::before {
   box-shadow: 0 10px 0 -6px var(--ink);
 }
 .timeline button {
