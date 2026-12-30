@@ -8,9 +8,14 @@ const float noonX = 0.217; // where the sun stands over Boston at midday
 const vec3 amber = vec3(1.0, 0.72, 0.35);
 const vec3 ice = vec3(0.61, 0.90, 1.0);
 // Lit windows, bright enough to carry through the night grade.
-const vec3 warmPane = vec3(1.55,1.00,0.42);
+const vec3 warmPane = vec3(1.55,0.94,0.39);
 const vec3 coolPane = vec3(0.80,1.12,1.30);
+const vec4 haze = vec4(0.80,0.80,0.89,0.91);
 vec2 stepSize;
+
+vec3 bostonTint() {
+  return mix(vec3(0.78,0.86,1.0),vec3(1.0,0.98,1.0),daylight);
+}
 
 // FEATURES
 
@@ -21,16 +26,17 @@ vec4 scene(vec2 uv, vec3 rd) {
   // The water picks up the sky above it as it curves into the valley.
   daylight = mix(daylight,dayAt(uv),smoothstep(0.27,0.56,uv.x)*(1.0-portrait));
   vec4 paint;
-  if (uv.y<shore) paint = river(uv,rd);
+  float edge = bankAt(rd.x);
+  if (uv.y<edge) paint = river(uv,rd,edge);
   else {
     vec2 p = vec2(across*lens,uv.y-shore)/cityScale;
-    paint = sky(p);
+    paint = flights(uv, sky(p,true));
     paint = range(uv,paint);
     paint = city(p,paint);
+    paint = embankment(p.x,(uv.y-edge)/cityScale,paint);
   }
   float depth = 100000.0;
   bridge(eye,rd,depth,paint);
-  paint.rgb = mix(vec3(dot(paint.rgb,vec3(0.25,0.60,0.15))),paint.rgb,0.80+0.12*daylight);
-  paint.rgb *= mix(vec3(0.78,0.86,1.0),vec3(1.0,0.98,1.0),daylight);
+  paint.rgb *= bostonTint();
   return paint;
 }

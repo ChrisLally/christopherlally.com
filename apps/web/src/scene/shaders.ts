@@ -5,12 +5,14 @@ import atmosphere from "./environment/atmosphere.glsl?raw";
 import lighting from "./environment/lighting.glsl?raw";
 import mountains from "./environment/mountains.glsl?raw";
 import valley from "./environment/valley.glsl?raw";
+import flights from "./environment/flights.glsl?raw";
 import clouds from "./environment/clouds.glsl?raw";
 import water from "./environment/water.glsl?raw";
 import riverbank from "./environment/riverbank.glsl?raw";
 import boston from "./boston/scene.glsl?raw";
 import skyline from "./boston/skyline.glsl?raw";
 import bridge from "./boston/bridge.glsl?raw";
+import waterfront from "./boston/waterfront.glsl?raw";
 import traffic from "./boston/traffic.glsl?raw";
 import kathmandu from "./kathmandu/scene.glsl?raw";
 import buildings from "./kathmandu/buildings.glsl?raw";
@@ -39,6 +41,6 @@ void main() {
 }`,
     fragment: sky.replace("// ATMOSPHERE", atmosphere),
   },
-  boston: layer(boston, [clouds, skyline, bridge, traffic, water, valley]),
+  boston: layer(boston, [flights, clouds, skyline, bridge, traffic, waterfront, water, valley]),
   nepal: layer(kathmandu, [stupa, buildings, riverbank, materials, pilgrims, flags]),
 };

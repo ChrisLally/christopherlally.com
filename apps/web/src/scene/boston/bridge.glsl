@@ -12,9 +12,10 @@ vec2 lineDistance(vec2 p, vec2 a, vec2 b) {
 vec2 along;
 const vec3 tower = vec3(-23.0,0.0,107.0);
 const float mainSpan = 159.0;
+const float mastHeight = 70.0;
 const float deck = 14.0;
 const float halfRoad = 14.0;
-const float roadEnd = 1080.0; // where the road reaches the far bank
+const float roadEnd = 510.0; // where the road reaches the far bank
 
 vec3 toBridge(vec3 p) {
   return vec3(dot(p.xz,along),p.y,dot(p.xz,vec2(along.y,-along.x)));
@@ -36,12 +37,17 @@ void strand(vec3 ro, vec3 rd, vec3 from, vec3 to, vec3 color, float weight, inou
   vec2 d = lineDistance(rd.xy,a.xy,b.xy);
   float z = 1.0/mix(1.0/a.z,1.0/b.z,d.y);
   float cover = (1.0-smoothstep(0.22,0.84,d.x))*weight;
+  if (to.x==roadEnd) {
+    float alongRoad = mix(from.x/a.z,to.x/b.z,d.y)*z;
+    cover *= 1.0-smoothstep(mainSpan+65.0,roadEnd,alongRoad);
+  }
   if (cover>0.0 && z<depth+0.8) paint = mix(paint,vec4(color,0.99),cover);
 }
 
 // Each tower is an inverted Y straddling the road: one leg stands in front of
 // the deck and the other behind it.
-void pylon(vec3 o, vec3 v, float s, inout float depth, inout vec4 paint) {
+bool pylon(vec3 o, vec3 v, float s, inout float depth, inout vec4 paint) {
+  bool beacon = false;
   float flood = lampAt(0.12,noonX);
   float lightSide = mix(sideOf(bodies.z,noonX),sideOf(bodies.x,noonX),daylight);
   for (int i=0; i<2; i++) {
@@ -49,13 +55,16 @@ void pylon(vec3 o, vec3 v, float s, inout float depth, inout vec4 paint) {
     if (t<=0.0 || t>=depth) continue;
     float y = o.y+t*v.y;
     float w = o.z+t*v.z;
-    if (y<0.0 || y>70.0) continue;
+    if (y<0.0 || y>mastHeight) continue;
     float spread = y<deck ? mix(6.0,17.6,y/deck) : 17.6*max(0.0,1.0-(y-deck)/32.0);
-    float grain = 0.62*cellSize.x*t;
-    float wide = max(grain,y>46.0 ? mix(2.7,0.7,(y-46.0)/24.0) : 1.75);
+    // Keep the front of the narrow mast at least one projected dot wide.
+    float column = w*v.x/(cellSize.x*t);
+    float wide = max(0.62*cellSize.x*t,y>46.0 ? mix(2.7,0.7,(y-46.0)/24.0) : 1.75);
     float side = (abs(w)-spread)*(spread>0.0 ? sign(w) : 1.0);
     if (spread==0.0) side = w;
     bool leg = abs(side)<wide || (y>40.0 && abs(w)<spread);
+    bool center = i==0 && column>=-0.5 && column<0.5;
+    if (y>46.0 && center) leg = true;
     bool footing = y<4.0 && abs(w)<10.5;
     if (!leg && !footing) continue;
     float facing = side/wide*lightSide;
@@ -68,12 +77,16 @@ void pylon(vec3 o, vec3 v, float s, inout float depth, inout vec4 paint) {
     if (footing) c = vec3(0.30,0.42,0.63)*(0.75+0.35*daylight);
     depth = t;
     paint = vec4(c,1.0);
+    // The next row clears the mast, so this dot is the cap itself.
+    beacon = center && y + cellSize.y*t > mastHeight;
   }
+  return beacon;
 }
 
 void traffic(vec3 ro, vec3 rd, float depth, inout vec4 paint);
 
 void bridge(vec3 ro, vec3 rd, inout float depth, inout vec4 paint) {
+  vec4 bank = paint;
   vec3 o = toBridge(ro-tower);
   vec3 v = toBridge(rd);
   // Road surface, its shaded edge girder and the underside seen in the water.
@@ -94,8 +107,8 @@ void bridge(vec3 ro, vec3 rd, inout float depth, inout vec4 paint) {
     road = false;
     paint = vec4(mix(vec3(0.22,0.32,0.56),vec3(0.36,0.50,0.70),daylight),0.95);
   }
-  pylon(o,v,0.0,depth,paint);
-  pylon(o,v,mainSpan,depth,paint);
+  bool nearBeacon = pylon(o,v,0.0,depth,paint);
+  bool farBeacon = pylon(o,v,mainSpan,depth,paint);
 
   // One unbroken center line, a single dot wide.
   if (road) strand(ro,rd,vec3(-85.0,deck,0.0),vec3(330.0,deck,0.0),mix(vec3(0.86,0.72,0.46),amber,lampAt(0.1,noonX)),0.62,depth,paint);
@@ -114,22 +127,26 @@ void bridge(vec3 ro, vec3 rd, inout float depth, inout vec4 paint) {
   for (int m=0; m<2; m++) {
     float s = float(m)*mainSpan;
     float over = m==0 ? 1.0 : -1.0;
-    int stays = m==0 ? 9 : 4;
+    // Perspective packs the far fan into a few columns of dots. Keep the
+    // outer cables distinct and let the concrete legs show through.
+    int stays = m==0 ? 9 : 3;
+    float cable = m==0 ? veil : 0.68*veil;
     for (int i=0; i<stays; i++) {
       float k = float(i)/float(stays-1);
       vec3 top = vec3(s,mix(48.0,67.5,k),0.0);
       float foot = mix(17.0,73.0,k);
-      strand(ro,rd,top,vec3(s+over*foot,deck+0.8,-halfRoad),near*vec3(0.50,0.66,0.92),0.55*veil,depth,paint);
+      strand(ro,rd,top,vec3(s+over*foot,deck+0.8,-halfRoad),near*vec3(0.50,0.66,0.92),0.55*cable,depth,paint);
       // The foreground backstays cross the far lanes to reach the median.
       // Keep their full weight over the asphalt all the way to the anchor.
-      float backstay = m==0 ? 1.0 : veil;
+      float backstay = m==0 ? 1.0 : cable;
       strand(ro,rd,top,vec3(s-over*foot,deck,0.0),near*vec3(0.80,0.88,0.98),0.92*backstay,depth,paint);
-      strand(ro,rd,top,vec3(s+over*foot,deck+0.8,halfRoad),near,veil,depth,paint);
+      strand(ro,rd,top,vec3(s+over*foot,deck+0.8,halfRoad),near,cable,depth,paint);
     }
-    vec3 tip = project(vec3(s,71.0,0.0),ro);
-    vec2 off = abs(rd.xy-tip.xy)/cellSize;
-    if (max(off.x,off.y)<0.52 && ro.y>0.0)
-      paint = vec4(1.0,0.12,0.06,mix(0.55,0.84+0.16*sin(time*3.0),rail));
   }
+  if ((nearBeacon || farBeacon) && ro.y>0.0)
+    paint = vec4(1.0,0.12,0.06,mix(0.55,0.84+0.16*sin(time*3.0),rail));
   if (road) traffic(ro,rd,depth,paint);
+  // Lose the last few dots of the approach in the bank.
+  if (depth < 100000.0)
+    paint = mix(paint,bank,smoothstep(roadEnd-95.0,roadEnd,(o+v*depth).x));
 }

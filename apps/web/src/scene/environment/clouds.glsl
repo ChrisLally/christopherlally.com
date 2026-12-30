@@ -1,11 +1,13 @@
-vec4 sky(vec2 p) {
+// Overhead, leave a gap for the sun and moon drawn on the layer behind. The
+// river has no disc behind it, so a gap there would drift along as a shadow.
+vec4 sky(vec2 p, bool overhead) {
   float y = p.y;
   float high = shore+cityScale*y;
   float above = (high-horizon)/(1.0-horizon);
   vec2 page = span.xy+span.zw*vec2(originX+p.x*cityScale/aspect,high);
   float sunDistance = length(toDisc(page,bodies.xy));
   float distanceToDisc = min(sunDistance, length(toDisc(page,bodies.zw)));
-  if (distanceToDisc < discRadius) return vec4(0.0);
+  if (overhead && distanceToDisc < discRadius) return vec4(0.0);
   float day = dayAt(page);
   vec3 c = atmosphere(page,above);
   // Broken banks of cloud over the Charles, lit from the sun's side.
@@ -28,5 +30,6 @@ vec4 sky(vec2 p) {
     float dark = 1.0-smoothstep(0.06,0.42,day);
     if (dark > 0.05) return vec4(mix(c,ice,dark), mix(tone,0.55+0.21*sin(time*1.4 + star*7100.0),dark));
   }
-  return vec4(c,tone*smoothstep(discRadius*0.92,discRadius*1.10,distanceToDisc));
+  if (overhead) tone *= smoothstep(discRadius*0.92,discRadius*1.10,distanceToDisc);
+  return vec4(c,tone);
 }

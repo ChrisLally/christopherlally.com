@@ -1,5 +1,7 @@
 import { getMoonIllumination, getPosition } from "suncalc";
+import { createTraffic } from "./boston/traffic";
 import { camera, reduced } from "./camera";
+import { flight } from "./flights";
 import { compile } from "./program";
 import { shaders } from "./shaders";
 
@@ -16,11 +18,41 @@ function clock(footer: HTMLElement, id: keyof typeof cities) {
     hour: "numeric",
     minute: "2-digit",
   });
+  const local = new Intl.DateTimeFormat("en-GB", {
+    timeZone: time.dataset.zone,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const schedule = new Float32Array(4);
+  let lastMinute = Number.NaN;
+  let localHour = 0;
   const { latitude, longitude } = cities[id];
   const sun = new Float32Array(2);
   return {
     sun,
+    schedule,
     update(date: Date) {
+      // Both landscape layers need both cities' civil time, independent of the camera.
+      const minute = Math.floor(date.getTime() / 60_000);
+      if (minute !== lastMinute) {
+        lastMinute = minute;
+        const parts = Object.fromEntries(
+          local.formatToParts(date).map(({ type, value }) => [type, Number(value)]),
+        );
+        const day = Date.UTC(parts.year, parts.month - 1, parts.day) / 86_400_000;
+        localHour = parts.hour + parts.minute / 60;
+        // Blend neighboring dates over the hour centered on local midnight.
+        const first = localHour < 0.5 ? day - 1 : day;
+        schedule[1] = (first * 0.61803398875) % 1;
+        schedule[2] = ((first + 1) * 0.61803398875) % 1;
+      }
+      const hour = localHour + (date.getTime() / 60_000 - minute) / 60;
+      schedule[0] = hour;
+      schedule[3] = hour < 0.5 ? hour + 0.5 : Math.max(0, hour - 23.5);
       time.dateTime = date.toISOString();
       time.textContent = display.format(date).padStart(8, "\u2007");
       const altitude = getPosition(date, latitude, longitude).altitude;
@@ -37,6 +69,12 @@ export function mountScene(footer: HTMLElement) {
   const { signal } = events;
   const lunarLight = new Float32Array(2);
   const bodies = new Float32Array(4);
+  // Start ambient motion mid-cycle without shifting either city clock.
+  const phase = Math.random() * 600;
+  const flock = flight("flock");
+  const plane = flight("plane");
+  const lanes = Float32Array.from({ length: 4 }, () => Math.random());
+  const traffic = createTraffic(lanes);
   const clocks = { boston: clock(footer, "boston"), nepal: clock(footer, "nepal") };
   let frame = 0;
   let last = 0;
@@ -69,9 +107,14 @@ export function mountScene(footer: HTMLElement) {
       return {
         program,
         uniform,
+        cars: uniform("cars[0]"),
+        flock: uniform("flock[0]"),
+        plane: uniform("plane[0]"),
         time: uniform("time"),
         bodies: uniform("bodies"),
         lunarLight: uniform("lunarLight"),
+        bostonSchedule: uniform("bostonSchedule"),
+        nepalSchedule: uniform("nepalSchedule"),
         sun: uniform("sunPosition"),
       };
     }
@@ -111,6 +154,9 @@ export function mountScene(footer: HTMLElement) {
           gl.uniform1f(uniform("horizon"), view.horizon);
           return;
         }
+        if (id === "boston") {
+          gl.uniform4fv(uniform("lanes"), lanes);
+        }
         const pose = view[id];
         const layerCols = Math.round((cols * box.width) / page.width);
         count = layerCols * rows;
@@ -137,7 +183,14 @@ export function mountScene(footer: HTMLElement) {
         }
         gl.uniform4fv(shader.bodies, bodies);
         gl.uniform2fv(shader.lunarLight, lunarLight);
+        if (id === "boston") {
+          gl.uniform4fv(shader.cars, traffic(seconds, clocks.boston.schedule[0]));
+          gl.uniform4fv(shader.flock, flock(seconds, view.portrait));
+          gl.uniform4fv(shader.plane, plane(seconds, view.portrait));
+        }
         if (id !== "sky") {
+          gl.uniform4fv(shader.bostonSchedule, clocks.boston.schedule);
+          gl.uniform4fv(shader.nepalSchedule, clocks.nepal.schedule);
           gl.uniform2fv(shader.sun, clocks[id].sun);
           gl.uniform1f(shader.time, seconds);
           gl.clear(gl.COLOR_BUFFER_BIT);
@@ -157,7 +210,7 @@ export function mountScene(footer: HTMLElement) {
   const foreground = layer("nepal");
 
   function paint(now: number) {
-    const seconds = reduced.matches ? 20 : now / 1000;
+    const seconds = phase + (reduced.matches ? 0 : now / 1000);
     background?.draw(seconds);
     foreground?.draw(seconds);
   }
