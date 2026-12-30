@@ -174,7 +174,9 @@ export function mountTimeline(render: (date: Date) => void) {
       if (event.target === dial && event.pointerType !== "touch") {
         dial.focus({ preventScroll: true });
       }
-      document.body.setPointerCapture(event.pointerId);
+      // Keep the dial under the pointer throughout a drag, even beyond its bounds.
+      const capture = event.target === dial ? dial : document.body;
+      capture.setPointerCapture(event.pointerId);
       drag = {
         id: event.pointerId,
         x: event.clientX,
@@ -209,6 +211,7 @@ export function mountTimeline(render: (date: Date) => void) {
           return;
         }
         drag.vertical = Math.abs(dy) > Math.abs(dx);
+        document.body.classList.add("dragging-time");
       }
       const delta = (drag.vertical ? dy : dx) * minutesPerPixel;
       const elapsed = Math.max(8, event.timeStamp - drag.time);
@@ -227,6 +230,7 @@ export function mountTimeline(render: (date: Date) => void) {
     if (event.type === "pointerup" && event.timeStamp - drag.time < 70 && !reduced.matches) {
       scrollTime(drag.speed * 100);
     }
+    document.body.classList.remove("dragging-time");
     drag = undefined;
     update();
   }
@@ -281,6 +285,7 @@ export function mountTimeline(render: (date: Date) => void) {
   return () => {
     clearTimeout(timer);
     gestures.abort();
+    document.body.classList.remove("dragging-time");
     cancelAnimationFrame(frame);
     dial.onkeydown = dial.onblur = playback.onclick = live.onclick = null;
   };

@@ -16,7 +16,21 @@ body {
   margin: 0;
   min-height: 100svh;
   touch-action: pinch-zoom;
-  cursor: pointer; /* a click anywhere on the scene opens the introduction */
+}
+/* The full scene is clickable. Keep the fingertips on the click point. */
+:root,
+body,
+a[href],
+button {
+  cursor:
+    url("./cursors/point.svg?inline") 9 2,
+    pointer;
+}
+.menu,
+button:disabled {
+  cursor:
+    url("./cursors/arrow.svg?inline") 2 2,
+    default;
 }
 footer {
   background: linear-gradient(to right, var(--west) 34%, var(--east) 66%);
@@ -142,7 +156,6 @@ h1 button {
   font: inherit;
   letter-spacing: inherit;
   text-shadow: inherit;
-  cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
   line-height: 21px;
@@ -172,7 +185,6 @@ h1 button::after {
   border-radius: 50%;
   background: none;
   color: inherit;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .menu button:is(:hover, :focus-visible) {
@@ -201,7 +213,6 @@ h1 button::after {
   border-radius: 6px;
   background: #0e121cf2;
   outline: none;
-  cursor: auto;
 }
 .menu::backdrop {
   background: rgb(8 11 19 / 70%);
@@ -414,8 +425,8 @@ nav a:is(:hover, :focus-visible) {
   display: flex;
   align-items: center;
   bottom: max(11px, calc(env(safe-area-inset-bottom) - 13px));
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  margin-inline: auto;
   width: min(310px, 36vw);
   height: 44px;
   background: #0e121ce8;
@@ -428,15 +439,27 @@ nav a:is(:hover, :focus-visible) {
   -webkit-tap-highlight-color: transparent;
   outline: none;
   user-select: none;
-  cursor: grab;
+  cursor:
+    url("./cursors/grab.svg?inline") 12 12,
+    grab;
   position: relative;
 }
+/* Keep the hit targets stationary as the ticks move and the icons change. */
 .ticks {
   position: absolute;
   inset: 0;
 }
-.dial:active {
-  cursor: grabbing;
+.dial > *,
+.timeline button svg {
+  pointer-events: none;
+}
+.dial:active,
+body.dragging-time,
+body.dragging-time .timeline,
+body.dragging-time .timeline * {
+  cursor:
+    url("./cursors/grabbing.svg?inline") 12 12,
+    grabbing;
 }
 @property --center-ticks {
   syntax: "<number>";
@@ -509,11 +532,9 @@ nav a:is(:hover, :focus-visible) {
   border-radius: 6px;
   background: transparent;
   color: var(--ink);
-  cursor: pointer;
 }
 .timeline button:disabled {
   opacity: 0.32;
-  cursor: default;
 }
 .playback:not(.playing) .pause,
 .playback.playing .play {
