@@ -142,7 +142,7 @@ export function mountScene(footer: HTMLElement) {
           return;
         }
         const { uniform } = shader;
-        const scale = Math.min(devicePixelRatio, 2);
+        const scale = Math.min(devicePixelRatio, 2) * (footer.clientWidth / page.width);
         const box = canvas.getBoundingClientRect();
         canvas.width = Math.max(1, Math.round(box.width * scale));
         canvas.height = Math.max(1, Math.round(box.height * scale));
@@ -257,13 +257,15 @@ export function mountScene(footer: HTMLElement) {
     if (!page.width || !page.height) {
       return;
     }
-    view = camera(page.width / page.height);
-    const cell = Math.max(2, Math.min(6, page.height / view.rows));
-    const cols = Math.max(1, Math.round(page.width / cell));
-    const rows = Math.max(1, Math.round(page.height / cell));
+    // Size the grid in layout pixels even while the profile scales the page.
+    const { clientWidth: width, clientHeight: height } = footer;
+    view = camera(width / height);
+    const cell = Math.max(2, Math.min(6, height / view.rows));
+    const cols = Math.max(1, Math.round(width / cell));
+    const rows = Math.max(1, Math.round(height / cell));
     // Snap the foreground edge to the same dot grid as the river below it.
     const bank = footer.querySelector<HTMLElement>(".nepal")!;
-    bank.style.width = `${(Math.round(view.foreground * cols) * page.width) / cols}px`;
+    bank.style.width = `${(Math.round(view.foreground * cols) * width) / cols}px`;
     for (const pass of [sky, background, foreground]) {
       pass?.resize(page, cols, rows);
     }

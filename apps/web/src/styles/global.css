@@ -84,7 +84,6 @@ h1,
   font-family: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
   letter-spacing: 0.14em;
 }
-h1::before,
 .clock::before {
   content: "";
   position: absolute;
@@ -127,7 +126,9 @@ h1 {
   --paper: var(--west);
   left: 0;
   font-weight: 700;
-  text-shadow: 0 1px 3px var(--paper);
+  text-shadow:
+    0 1px 3px var(--paper),
+    0 0 8px var(--paper);
   pointer-events: none; /* clicks around the name reach the scene */
 }
 h1 button {
@@ -204,6 +205,42 @@ h1 button::after {
 }
 .menu::backdrop {
   background: rgb(8 11 19 / 70%);
+}
+/* The popover stays in the top layer while the page recedes beneath it. */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    min-height: 100dvh;
+    transition: scale 200ms ease-in-out;
+  }
+  body:has(.menu:popover-open) {
+    scale: 0.97;
+  }
+  .menu,
+  .menu::backdrop {
+    opacity: 0;
+    transition:
+      opacity 200ms ease-in-out,
+      transform 200ms ease-in-out,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+  .menu {
+    transform: translateY(10px) scale(0.98);
+  }
+  .menu:popover-open,
+  .menu:popover-open::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .menu:popover-open,
+    .menu:popover-open::backdrop {
+      opacity: 0;
+    }
+    .menu:popover-open {
+      transform: translateY(10px) scale(0.98);
+    }
+  }
 }
 .menu button {
   position: absolute;
