@@ -38,9 +38,12 @@ function plan(id: string, entry: Reference) {
   )
     throw Error(`Invalid entry or unknown option for "${id}"`);
   const { repository, branch, tag, sparse } = entry;
+  const gist =
+    typeof repository === "string" &&
+    /^https:\/\/gist\.github\.com\/([\w-]+)\/([a-f0-9]{32})$/.exec(repository);
   if (
     typeof repository !== "string" ||
-    !/^[\w-]+\/[\w.-]+$/.test(repository) ||
+    (!gist && !/^[\w-]+\/[\w.-]+$/.test(repository)) ||
     /\.$|\.git$/i.test(repository)
   )
     throw Error(`${id}: expected a GitHub owner/repo without .git`);
@@ -66,8 +69,10 @@ function plan(id: string, entry: Reference) {
     throw Error(`${id}: sparse must list repository-relative directories`);
   return {
     id,
-    path: ".repos/" + repository,
-    url: "https://github.com/" + repository + ".git",
+    path: ".repos/" + (gist ? gist[1] + "/" + gist[2] : repository),
+    url: gist
+      ? "https://gist.github.com/" + gist[2] + ".git"
+      : "https://github.com/" + repository + ".git",
     ref: (branch === undefined ? "refs/tags/" : "refs/heads/") + name,
     sparse,
   };

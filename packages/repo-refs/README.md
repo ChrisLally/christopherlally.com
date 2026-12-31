@@ -35,7 +35,7 @@ Add `/.repos/` to your project's `.gitignore`. Create `repo-refs.json` at the pr
 }
 ```
 
-Each key is an ID for `--repo`. Use a GitHub `owner/name` and exactly one branch or tag. A tag follows the commit currently named by that tag. Each repository can appear once.
+Each key is an ID for `--repo`. Use a GitHub `owner/name` and exactly one branch or tag. A tag follows the commit currently named by that tag. Each repository can appear once. For a public gist, set `repository` to its full `https://gist.github.com/owner/id` URL.
 
 Use `sparse` to fetch selected directories. Git cone mode also includes files at the root and along the path to each directory. Omit the field to restore the full tree.
 

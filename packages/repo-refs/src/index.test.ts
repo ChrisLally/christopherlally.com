@@ -129,3 +129,22 @@ it("rejects symlinks, traversal, duplicate targets and ambiguous refs", async ()
     "relative",
   );
 });
+
+it("maps a public gist to its owner directory and Git clone URL", () => {
+  const { root, git, run } = fixture();
+  const id = "0123456789abcdef0123456789abcdef";
+  const url = `https://gist.github.com/${id}.git`;
+  git(
+    root,
+    "config",
+    "--global",
+    "--add",
+    `url.${pathToFileURL(join(root, "source")).href}.insteadOf`,
+    url,
+  );
+  const result = run({
+    gist: { repository: `https://gist.github.com/sample/${id}`, branch: "main" },
+  });
+  expect(result.status, result.output).toBe(0);
+  expect(git(join(root, ".repos/sample", id), "config", "remote.origin.url")).toBe(url);
+});
