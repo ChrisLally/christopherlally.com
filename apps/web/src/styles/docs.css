@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@source "../../../../packages/ui";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", sans-serif;
+  --font-mono: "Geist Mono", monospace;
+  --color-background: oklch(0.985 0 0);
+  --color-foreground: oklch(0.15 0 0);
+  --color-muted-foreground: oklch(0.45 0 0);
+  --color-accent: oklch(0.92 0 0);
+  --color-border: oklch(0.88 0 0);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-background: black;
+  --color-foreground: oklch(0.985 0 0);
+  --color-muted-foreground: oklch(0.7 0 0);
+  --color-accent: oklch(0.25 0 0);
+  --color-border: oklch(1 0 0 / 12%);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .control {
+    @apply inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full text-[0.8rem] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-current:text-foreground;
+  }
+  .side-link {
+    @apply flex h-[30px] w-fit items-center rounded-md px-2 text-[0.8rem] font-medium text-muted-foreground hover:text-foreground aria-current:bg-accent aria-current:text-foreground;
+  }
+  article {
+    @apply leading-7;
+    > * + * {
+      @apply mt-4;
+    }
+    :is(h2, h3, h4) {
+      @apply scroll-mt-24 font-semibold tracking-tight text-foreground;
+    }
+    h2 {
+      @apply text-2xl;
+    }
+    h2:not(:first-child) {
+      @apply mt-10 border-t pt-6;
+    }
+    h3 {
+      @apply mt-8 text-xl;
+    }
+    a {
+      @apply font-medium text-foreground underline decoration-muted-foreground/60 underline-offset-4 hover:decoration-foreground;
+    }
+    :not(pre) > code {
+      @apply rounded bg-accent px-1 py-0.5 text-[0.85em];
+    }
+    pre {
+      @apply overflow-x-auto rounded-xl border p-4 text-sm;
+    }
+    ul {
+      @apply list-disc pl-6;
+    }
+    ol {
+      @apply list-decimal pl-6;
+    }
+  }
+}
+
+@theme inline {
+  --color-card: var(--color-accent);
+  --color-popover: var(--color-background);
+  --color-card-foreground: var(--color-foreground);
+  --color-accent-foreground: var(--color-foreground);
+  --color-popover-foreground: var(--color-foreground);
+  --color-muted: var(--color-accent);
+  --color-input: var(--color-border);
+  --color-primary: var(--color-foreground);
+  --color-primary-foreground: var(--color-background);
+  --color-secondary: var(--color-accent);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-destructive: oklch(0.6 0.21 25);
+  --color-ring: var(--color-foreground);
+}
+
+article pre {
+  background: var(--shiki-light-bg);
+}
+article pre,
+article pre span {
+  color: var(--shiki-light);
+}
+.dark article pre {
+  background: var(--shiki-dark-bg);
+}
+.dark article pre,
+.dark article pre span {
+  color: var(--shiki-dark);
+}
+
+/* Crossfade the two header snapshots without interpolating their position or size. */
+::view-transition-group(site-header) {
+  animation-name: none;
+}
+
+::view-transition-group(root),
+::view-transition-group(site-header) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+  ::view-transition-old(*) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    min-height: 100dvh;
+    transform-origin: center calc(var(--about-scroll-y, 0px) + 50dvh);
+    transition: scale 200ms ease-in-out;
+  }
+  body:has(#menu:popover-open) {
+    scale: 0.97;
+  }
+}
+
+body:has(#menu:popover-open) header a[aria-current] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+body:has(#menu:popover-open) header [popovertarget="menu"] {
+  background-color: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+  color: var(--color-foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground) 9%, transparent);
+}

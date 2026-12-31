@@ -1,8 +1,10 @@
 ---
 import "@fontsource/geist-mono/latin-400.css";
-import "@fontsource/geist-mono/latin-500.css";
-import "@fontsource/geist-mono/latin-700.css";
-import "../styles/global.css";
+import "@fontsource-variable/schibsted-grotesk";
+import "../styles/docs.css";
+import { ClientRouter } from "astro:transitions";
+import Profile from "../components/Profile.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 
 interface Props {
   title?: string;
@@ -24,7 +26,19 @@ const previewAlt =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <link rel="license" href="/dithercn-license.txt" />
+    <script is:inline>
+      document.documentElement.classList.toggle("dark", localStorage.getItem("docs-theme") !== "light");
+    </script>
+    <ClientRouter fallback="swap" />
+    <script>
+      document.addEventListener("astro:before-swap", (event) => {
+        event.newDocument.documentElement.classList.toggle(
+          "dark",
+          document.documentElement.classList.contains("dark"),
+        );
+      });
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
@@ -46,7 +60,9 @@ const previewAlt =
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=11" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   </head>
-  <body>
+  <body class="bg-background text-foreground antialiased">
+    <SiteHeader />
+    <Profile />
     <slot />
   </body>
 </html>

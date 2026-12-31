@@ -2,20 +2,21 @@
   box-sizing: border-box;
 }
 :root {
-  color-scheme: dark;
   --paper: #080b13;
   --ink: #f4f3ef;
   --west: color-mix(in srgb, #080e20, #10243b var(--boston-light, 0%));
   --east: color-mix(in srgb, #111127, #202039 var(--nepal-light, 0%));
   background: var(--paper);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 body {
   margin: 0;
   min-height: 100svh;
   touch-action: pinch-zoom;
+}
+body:has([role="dialog"]) {
+  touch-action: auto;
 }
 /* The full scene is clickable. Keep the fingertips on the click point. */
 :root,
@@ -90,8 +91,6 @@ footer canvas {
   font-size: 11px;
   text-transform: uppercase;
 }
-h1,
-.menu,
 .clock {
   line-height: 1.6;
   font-weight: 500;
@@ -122,264 +121,6 @@ time::before {
   background: var(--accent);
   box-shadow: 0 0 9px var(--accent);
 }
-/* Name and links sit in the top corners, set like the clocks below. */
-h1,
-nav {
-  position: fixed;
-  top: max(24px, env(safe-area-inset-top));
-  z-index: 1;
-  margin: 0 24px;
-}
-h1,
-.menu {
-  color: var(--ink);
-  font-size: 13px;
-  letter-spacing: 0;
-}
-h1 {
-  --paper: var(--west);
-  left: 0;
-  font-weight: 700;
-  text-shadow:
-    0 1px 3px var(--paper),
-    0 0 8px var(--paper);
-  pointer-events: none; /* clicks around the name reach the scene */
-}
-h1 button {
-  position: relative;
-  margin: -12px -14px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-shadow: inherit;
-  pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-  line-height: 21px;
-  transition: font-size 200ms ease;
-}
-h1 button::after {
-  content: "";
-  position: absolute;
-  inset-inline: 14px;
-  bottom: 10px;
-  height: 1px;
-  background: linear-gradient(to right, currentColor 55%, transparent 55%) left / 7px 100% round;
-  opacity: 0.5;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  h1 button:hover {
-    font-size: 14px;
-  }
-}
-.menu button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-  -webkit-tap-highlight-color: transparent;
-}
-.menu button:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  outline-offset: -2px;
-}
-.menu button svg {
-  width: 16px;
-  height: 16px;
-}
-.menu :is(h2, p, ul) {
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  list-style: none;
-}
-/* Centered dialog on the same dark panel as the time dial. */
-.menu {
-  --soft: color-mix(in srgb, var(--ink) 74%, transparent);
-  inset: 0;
-  width: min(56ch + 64px, 100% - 28px);
-  max-height: calc(100svh - 28px);
-  margin: auto;
-  padding: 32px;
-  border: 0;
-  border-radius: 6px;
-  background: #0e121cf2;
-  outline: none;
-}
-.menu::backdrop {
-  background: rgb(8 11 19 / 70%);
-}
-/* The popover stays in the top layer while the page recedes beneath it. */
-@media (prefers-reduced-motion: no-preference) {
-  body {
-    min-height: 100dvh;
-    transition: scale 200ms ease-in-out;
-  }
-  body:has(.menu:popover-open) {
-    scale: 0.97;
-  }
-  .menu,
-  .menu::backdrop {
-    opacity: 0;
-    transition:
-      opacity 200ms ease-in-out,
-      transform 200ms ease-in-out,
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
-  }
-  .menu {
-    transform: translateY(10px) scale(0.98);
-  }
-  .menu:popover-open,
-  .menu:popover-open::backdrop {
-    opacity: 1;
-    transform: none;
-  }
-  @starting-style {
-    .menu:popover-open,
-    .menu:popover-open::backdrop {
-      opacity: 0;
-    }
-    .menu:popover-open {
-      transform: translateY(10px) scale(0.98);
-    }
-  }
-}
-.menu button {
-  position: absolute;
-  top: 16px;
-  right: 15px;
-  margin: 0;
-}
-.intro {
-  display: flex;
-  align-items: center;
-  gap: 2.5ch;
-}
-.portrait {
-  flex: none;
-  width: 110px;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 50%;
-}
-.portrait img {
-  display: block;
-  width: 135%;
-  height: auto;
-  margin: -5% 0 0 -13%;
-}
-.menu strong {
-  font-weight: 700;
-  white-space: nowrap;
-}
-.menu p {
-  margin-top: 10px;
-  text-wrap: pretty;
-}
-.menu ul {
-  margin-top: 22px;
-}
-.menu p a {
-  color: inherit;
-  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
-  text-underline-offset: 4px;
-}
-.menu p a:is(:hover, :focus-visible) {
-  text-decoration-color: currentColor;
-}
-.social-links {
-  display: flex;
-  gap: 1ch;
-  margin: 12px -1ch -8px;
-}
-.social-links .source {
-  margin-left: auto;
-  white-space: nowrap;
-}
-.social-links a {
-  padding: 8px 1ch;
-  color: var(--soft);
-  text-decoration: none;
-}
-.social-links a:is(:hover, :focus-visible) {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-/* Name, dotted leader, description. The whole row is the link. */
-.menu li a {
-  display: flex;
-  align-items: baseline;
-  gap: 1ch;
-  padding-block: 4px;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.menu li a::before {
-  content: "";
-  order: 1;
-  flex: 1;
-  height: 2px;
-  background: radial-gradient(circle, var(--soft) 1px, transparent 1.3px) right / 6px 2px repeat-x;
-  translate: 0 -3px;
-}
-.menu li a span {
-  order: 2;
-  color: var(--soft);
-}
-.menu b {
-  font-weight: inherit;
-}
-.menu li a:is(:hover, :focus-visible) :is(b, span) {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.menu b svg {
-  display: none;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 0.5em;
-  vertical-align: -0.04em;
-  fill: currentColor;
-}
-nav {
-  right: 0;
-}
-nav ul {
-  display: flex;
-  margin: -12px -14px; /* icons line up with the corner, targets reach past it */
-  padding: 0;
-  list-style: none;
-}
-nav a {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--ink);
-  border-radius: 50%;
-}
-nav svg {
-  width: 17px;
-  height: 17px;
-  fill: currentColor;
-  filter: drop-shadow(0 0 2px #0b1730) drop-shadow(0 0 5px #0b1730);
-}
-nav a:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  outline-offset: -2px;
-}
-
 /* On a phone Boston fills the page, with the stupa close up in front. */
 @media (max-width: 760px) {
   .clock {
@@ -392,34 +133,10 @@ nav a:is(:hover, :focus-visible) {
     gap: 7px;
     font-size: 10px;
   }
-  h1,
-  nav {
-    top: max(18px, env(safe-area-inset-top));
-    margin-inline: 14px;
-  }
-  .menu {
-    padding: 28px 20px;
-    font-size: min(13px, 3.55vw); /* keeps the longest row on one line at 320px */
-  }
-  .menu button {
-    top: 12px;
-    right: 7px;
-  }
-}
-
-@media (max-width: 480px) {
-  .menu {
-    padding-top: 52px;
-  }
-  .intro {
-    gap: 1.75ch;
-  }
-  .portrait {
-    width: clamp(96px, 30vw, 120px);
-  }
 }
 
 .timeline {
+  color: var(--ink);
   position: absolute;
   pointer-events: auto;
   display: flex;

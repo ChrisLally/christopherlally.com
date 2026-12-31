@@ -162,11 +162,7 @@ export function mountTimeline(render: (date: Date) => void) {
       if (!event.isPrimary || event.button !== 0) {
         return;
       }
-      if (
-        event.composedPath().includes(playback) ||
-        event.composedPath().includes(live) ||
-        event.composedPath().includes(document.querySelector("header")!)
-      ) {
+      if (event.target !== document.body && event.target !== dial) {
         return;
       }
       event.preventDefault();
@@ -240,7 +236,12 @@ export function mountTimeline(render: (date: Date) => void) {
   window.addEventListener(
     "wheel",
     (event) => {
-      if (event.ctrlKey || drag) {
+      if (
+        event.ctrlKey ||
+        drag ||
+        (event.target !== document.body &&
+          !(event.target instanceof Element && event.target.closest(".timeline")))
+      ) {
         return;
       }
       event.preventDefault();

@@ -1,0 +1,21 @@
+---
+import { ArrowUpRight } from "lucide-react";
+import { source } from "../../lib/docs";
+
+const tools = source.getPages()
+  .filter(page => page.slugs[0] === "tools" && page.slugs.length === 2)
+  .sort((a,b) => a.data.title.localeCompare(b.data.title));
+---
+<ul class="mt-8 grid gap-4 sm:grid-cols-2">
+  {tools.map(({url, data}) => (
+    <li>
+      <a href={url} class="group block h-full rounded-2xl border p-5 transition-colors hover:bg-card/60">
+        <h2 class="flex items-center justify-between font-mono text-sm font-medium">
+          {data.title}
+          <ArrowUpRight size={16} className="text-muted-foreground group-hover:text-foreground" />
+        </h2>
+        <p class="mt-2 text-sm text-muted-foreground">{data.description}</p>
+      </a>
+    </li>
+  ))}
+</ul>

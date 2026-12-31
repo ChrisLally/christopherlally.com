@@ -1,0 +1,75 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { findNeighbour, flattenTree } from "fumadocs-core/page-tree";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import ToolsCatalog from "../components/docs/ToolsCatalog.astro";
+import Catalog from "../components/docs/Catalog.astro";
+import Layout from "../layouts/Layout.astro";
+import ContentsMenu from "../components/docs/ContentsMenu";
+import { source } from "../lib/docs";
+
+export const getStaticPaths = (() =>
+  source.getPages().map((page) => ({
+    params: { slug: page.slugs.join("/") },
+    props: { page },
+  }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { page } = Astro.props;
+const { body: Content, toc } = await page.data.load();
+const { title, description } = page.data;
+const tree = source.getPageTree();
+const pages = flattenTree(tree.children);
+const catalog = page.url === "/ui" || page.url === "/tools";
+const { previous, next } = findNeighbour(tree, page.url);
+---
+<Layout title={`${title} · Chris Lally`} description={description}>
+  <div class:list={[catalog ? "mx-auto max-w-5xl px-5" : "mx-auto grid max-w-[1440px] items-start px-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6 lg:px-8 xl:grid-cols-[240px_minmax(0,1fr)_240px]"]}>
+    {!catalog && <nav aria-label="Pages" class="sticky top-24 hidden max-h-[calc(100svh-7rem)] overflow-y-auto lg:block">
+      <p class="mb-3 px-2 text-xs text-muted-foreground">Documentation</p>
+      {pages.map(item => <a href={item.url} class="side-link" aria-current={item.url === page.url ? "page" : undefined}>{item.name}</a>)}
+    </nav>}
+    <main class:list={[!catalog && "max-w-2xl", "mx-auto w-full min-w-0 py-6 text-[1.05rem] sm:text-[15px] lg:py-12"]}>
+      <div class="flex items-center justify-between gap-2">
+        <h1 class="text-3xl font-semibold tracking-[-0.025em] text-balance xl:text-4xl">{title}</h1>
+        {!catalog && <div class="flex gap-2">
+          {previous && <a class="control border" rel="prev" href={previous.url} aria-label={`Previous page, ${previous.name}`}><ArrowLeft size={15} /></a>}
+          {next && <a class="control border" rel="next" href={next.url} aria-label={`Next page, ${next.name}`}><ArrowRight size={15} /></a>}
+        </div>}
+      </div>
+      <p class="mt-2 text-balance text-muted-foreground sm:text-base">{description}</p>
+      {toc.length > 0 && <ContentsMenu client:media="(width < 80rem)" headings={toc.map(({title,url,depth}) => ({title:String(title),url,depth}))} />}
+      {page.url === "/tools" ? <ToolsCatalog /> : catalog ? <Catalog /> : <article class="mt-8 text-foreground/85"><Content /></article>}
+      {!catalog && <nav aria-label="Adjacent pages" class="mt-12 flex border-t pt-5 text-sm font-medium">
+        {previous && <a href={previous.url}>← {previous.name}</a>}
+        {next && <a class="ml-auto" href={next.url}>{next.name} →</a>}
+      </nav>}
+    </main>
+    {toc.length > 0 && <nav id="toc" aria-label="On this page" class="sticky top-24 hidden max-h-[calc(100svh-7rem)] flex-col gap-2 overflow-y-auto border-b px-4 pb-4 text-muted-foreground xl:flex">
+      <p class="h-6 text-xs">On This Page</p>
+      {toc.map(item => <a href={item.url} data-depth={item.depth} class="text-[0.8rem] transition-colors hover:text-foreground aria-current:font-medium aria-current:text-foreground data-[depth=3]:pl-4 data-[depth=4]:pl-6">{item.title}</a>)}
+    </nav>}
+  </div>
+  <script>
+    import { onPage } from "../lib/on-page";
+
+    const unmount = onPage("#toc", (toc) => {
+      const links = toc.querySelectorAll<HTMLAnchorElement>("a");
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          for (const link of links) {
+            link.ariaCurrent = decodeURIComponent(link.hash.slice(1)) === entry.target.id ? "location" : null;
+          }
+        }
+      }, { rootMargin: "0px 0px -75% 0px" });
+      for (const link of links) {
+        const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        if (heading) observer.observe(heading);
+      }
+      return () => observer.disconnect();
+    });
+
+    import.meta.hot?.dispose(unmount);
+  </script>
+</Layout>

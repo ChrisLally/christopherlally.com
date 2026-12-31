@@ -1,0 +1,44 @@
+---
+import CatalogFilters from "./CatalogFilters";
+import { ArrowUpRight, Box } from "lucide-react";
+import type { ComponentType } from "react";
+import { source } from "../../lib/docs";
+
+const previews = Object.fromEntries(Object.entries(import.meta.glob<ComponentType>("../../../../../packages/ui/{components/ui,hooks}/*/_preview.tsx", { eager: true, import: "default" })).map(([path, preview]) => [path.split("/").at(-2)!, preview]));
+const items = source.getPages()
+  .filter(page => page.slugs[0] === "ui" && page.slugs.length === 2)
+  .map(({url, data, slugs}) => ({
+    title: data.title,
+    description: data.description,
+    categories: data.categories?.length ? data.categories : ["Components"],
+    url,
+    Preview: previews[slugs[1]],
+  }))
+  .sort((a,b) => a.title.localeCompare(b.title));
+const groups = [...new Set(items.flatMap(item => item.categories))].sort();
+---
+<CatalogFilters client:load groups={groups}>
+<div class="flex flex-col gap-14">
+  {groups.map(group => {
+    const pieces = items.filter(item => item.categories.includes(group));
+    return <section data-category={group} aria-label={group}>
+      <div class="mb-5 flex items-baseline justify-between">
+        <h2 class="text-base font-semibold tracking-tight">{group}</h2>
+        <span data-count class="font-mono text-xs text-muted-foreground tabular-nums">{pieces.length}</span>
+      </div>
+      <ul class="grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        {pieces.map(({title, description, url, Preview}) =>
+          <li data-tile class="group/tile relative flex flex-col gap-2.5 rounded-[18px]">
+              <div inert class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[18px] border bg-card/60 transition-colors group-hover/tile:bg-card [&>div]:m-0 [&>div]:min-h-0 [&>div]:border-0 [&>div]:bg-transparent">
+                {Preview ? <Preview /> : <Box size={32} />}
+              </div>
+              <div class="px-1">
+                <h3 class="flex items-center justify-between text-sm font-medium underline-offset-4 group-hover/tile:underline"><a href={url} class="after:absolute after:inset-0 after:rounded-[18px] focus-visible:after:ring-2">{title}</a><ArrowUpRight size={15} className="text-muted-foreground" /></h3>
+                <p class="mt-1 text-sm text-muted-foreground">{description}</p>
+              </div>
+          </li>)}
+      </ul>
+    </section>
+  })}
+</div>
+</CatalogFilters>

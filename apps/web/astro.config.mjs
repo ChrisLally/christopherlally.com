@@ -1,3 +1,7 @@
+import { satteri } from "@astrojs/markdown-satteri";
+import { fileURLToPath } from "node:url";
+import fumadocs from "@fumadocs/astro";
+import tailwindcss from "@tailwindcss/vite";
 import { execFileSync, spawn } from "node:child_process";
 import { defineConfig } from "astro/config";
 
@@ -10,8 +14,37 @@ function status(...args) {
 
 export default defineConfig({
   site: "https://christopherlally.com",
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  markdown: {
+    // The docs layout renders the README title above the description.
+    processor: satteri({
+      mdastPlugins: [
+        ({ fileURL }) =>
+          fileURL?.pathname.endsWith("/README.md")
+            ? {
+                name: "tool-page-title",
+                heading(node, ctx) {
+                  if (node.depth === 1) ctx.replaceNode(node, { type: "text", value: "" });
+                },
+              }
+            : undefined,
+      ],
+    }),
+    shikiConfig: { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false },
+  },
   devToolbar: { enabled: false },
+  vite: {
+    plugins: [tailwindcss()],
+    resolve: {
+      dedupe: ["react", "react-dom", "fumadocs-core", "@fumadocs/astro", "astro"],
+      alias: {
+        "~": fileURLToPath(new URL("./src", import.meta.url)),
+        "@": fileURLToPath(new URL("../../packages/ui", import.meta.url)),
+      },
+    },
+  },
   integrations: [
+    fumadocs({ collections: { docs: { dir: "content/docs" }, ui: { dir: "../../packages/ui" } } }),
     {
       name: "tailscale",
       hooks: {

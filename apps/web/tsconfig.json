@@ -3,6 +3,12 @@
   "include": [".astro/types.d.ts", "src/**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
+    "paths": {
+      "~/*": ["./src/*"],
+      "@/*": ["../../packages/ui/*"]
+    },
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

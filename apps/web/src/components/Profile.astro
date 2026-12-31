@@ -1,114 +1,285 @@
 ---
-const links = [
-  {
-    label: "X",
-    href: "https://x.com/ChrisLally",
-    path: "M3 3h5.6L21 21h-5.6L3 3Zm0 18 7.65-8.75M21 3l-7.6 8.7",
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/ChrisLally",
-    path: "M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.23.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.69.08-.68.08-.68 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.19 3.21.91.1-.71.39-1.19.7-1.46-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.12-.28-.49-1.4.11-2.91 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.6 1.51.23 2.63.11 2.91.7.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.15-5.02 5.43.4.35.75 1.02.75 2.06v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z",
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/clally",
-    path: "M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm1.1 7.3h3V19h-3Zm1.5-4.8a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Zm3.6 4.8h2.9v1.33C14.53 8 19 8.3 19 12.95V19h-3v-5.3c0-2.6-2.8-2.5-2.8 0V19h-3Z",
-  },
-];
+import "@fontsource/geist-mono/latin-500.css";
+import "@fontsource/geist-mono/latin-700.css";
 ---
-
-<header>
-  <!-- Clicking the scene opens the menu too. -->
-  <h1>
-    <button type="button" popovertarget="menu">
-      Chris Lally
-    </button>
-  </h1>
-  <dialog class="menu" id="menu" popover autofocus aria-labelledby="hello">
-    <button type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-      >
-        <path d="m4 4 16 16M20 4 4 20" />
-      </svg>
-    </button>
-    <div class="intro">
-      <span class="portrait">
-        <img src="/chris.jpg" alt="" width="400" height="400" />
-      </span>
-      <div>
-        <h2 id="hello">
-          Hey, I'm <strong>Chris Lally</strong>.
-        </h2>
-        <p>
-          I love building things alongside my wife{" "}
-          <a target="_blank" href="https://www.linkedin.com/in/anamaharjan">
-            Ana
-          </a>{" "}
-          and our pup{" "}
-          <a target="_blank" href="https://www.instagram.com/momos_adventures_">
-            Momo
-          </a>
-          .
-        </p>
-      </div>
+<dialog class="menu" id="menu" popover autofocus aria-labelledby="hello">
+  <button type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+    >
+      <path d="m4 4 16 16M20 4 4 20" />
+    </svg>
+  </button>
+  <div class="intro">
+    <span class="portrait">
+      <img src="/chris.jpg" alt="" width="400" height="400" />
+    </span>
+    <div>
+      <h2 id="hello">
+        Hey, I'm <strong>Chris Lally</strong>.
+      </h2>
+      <p>
+        I love building things alongside my wife{" "}
+        <a target="_blank" href="https://www.linkedin.com/in/anamaharjan">
+          Ana
+        </a>{" "}
+        and our pup{" "}
+        <a target="_blank" href="https://www.instagram.com/momos_adventures_">
+          Momo
+        </a>
+        .
+      </p>
     </div>
-    <ul>
-      <li>
-        <a target="_blank" href="https://fide.work">
-          <b>
-            <svg aria-hidden="true" viewBox="0 0 110 110">
-              <rect width="26" height="110" rx="13" />
-              <rect x="42" width="68" height="26" rx="13" />
-              <circle cx="55" cy="55" r="13" />
-            </svg>
-            Fide
-          </b>
-          <span>managed context</span>
-        </a>
-      </li>
-      <li>
-        <a target="_blank" href="https://hotdogtraining.app">
-          <b>HotDog</b> <span>dog training app</span>
-        </a>
-      </li>
-      <li>
-        <a target="_blank" href="https://github.com/ChrisLally/t3code-plugins">
-          <b>t3code-plugins</b> <span>t3 community project</span>
-        </a>
-      </li>
-    </ul>
-    <div class="social-links">
-      {links.map(({ label, href }) => (
-        <a target="_blank" href={href}>
-          {label}
-        </a>
-      ))}
-      <a class="source" target="_blank" href="https://github.com/ChrisLally/christopherlally.com">
-        Source (MIT) <span aria-hidden="true">↗</span>
+  </div>
+  <ul>
+    <li>
+      <a target="_blank" href="https://fide.work">
+        <b>
+          <svg aria-hidden="true" viewBox="0 0 110 110">
+            <rect width="26" height="110" rx="13" />
+            <rect x="42" width="68" height="26" rx="13" />
+            <circle cx="55" cy="55" r="13" />
+          </svg>
+          Fide
+        </b>
+        <span>managed context</span>
       </a>
-    </div>
-  </dialog>
-  <nav aria-label="Find me online">
-    <ul>
-      {links.map(({ label, href, path }) => (
-        <li>
-          <a target="_blank" href={href} aria-label={label}>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              {label === "X" ? (
-                <path d={path} fill="none" stroke="currentColor" stroke-width="1.8" />
-              ) : (
-                <path d={path} fill-rule="evenodd" />
-              )}
-            </svg>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-</header>
+    </li>
+    <li>
+      <a target="_blank" href="https://hotdogtraining.app">
+        <b>HotDog</b> <span>dog training app</span>
+      </a>
+    </li>
+    <li>
+      <a target="_blank" href="https://github.com/ChrisLally/t3code-plugins">
+        <b>t3code-plugins</b> <span>t3 community project</span>
+      </a>
+    </li>
+  </ul>
+  <a class="source" target="_blank" href="https://github.com/ChrisLally/christopherlally.com">
+    Source (MIT) <span aria-hidden="true">↗</span>
+  </a>
+</dialog>
+
+<script>
+  import { onPage } from "../lib/on-page";
+
+  // Scale around the visible part of a long page, including its sticky navigation.
+  const unmount = onPage("#menu", (menu) => {
+    const center = () => document.body.style.setProperty("--about-scroll-y", `${window.scrollY}px`);
+    const sync = (event: ToggleEvent) => {
+      if (event.newState === "open") {
+        center();
+        window.addEventListener("scroll", center);
+      } else {
+        window.removeEventListener("scroll", center);
+      }
+    };
+    menu.addEventListener("beforetoggle", sync);
+    return () => {
+      menu.removeEventListener("beforetoggle", sync);
+      window.removeEventListener("scroll", center);
+    };
+  });
+
+  import.meta.hot?.dispose(unmount);
+</script>
+
+<style>
+  .menu {
+    --ink: #f4f3ef;
+    font: 500 13px/1.6 "Geist Mono", ui-monospace, monospace;
+    color: var(--ink);
+  }
+  .menu button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .menu button:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+    outline-offset: -2px;
+  }
+  .menu button svg {
+    width: 16px;
+    height: 16px;
+  }
+  .menu :is(h2, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    list-style: none;
+  }
+  /* Centered dialog on the same dark panel as the time dial. */
+  .menu {
+    --soft: color-mix(in srgb, var(--ink) 74%, transparent);
+    inset: 0;
+    width: min(56ch + 64px, 100% - 28px);
+    max-height: calc(100svh - 28px);
+    margin: auto;
+    padding: 32px;
+    border: 0;
+    border-radius: 6px;
+    background: #0e121cf2;
+    outline: none;
+  }
+  .menu::backdrop {
+    background: rgb(8 11 19 / 70%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu,
+    .menu::backdrop {
+      opacity: 0;
+      transition:
+        opacity 200ms ease-in-out,
+        transform 200ms ease-in-out,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+    }
+    .menu {
+      transform: translateY(10px) scale(0.98);
+    }
+    .menu:popover-open,
+    .menu:popover-open::backdrop {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      .menu:popover-open,
+      .menu:popover-open::backdrop {
+        opacity: 0;
+      }
+      .menu:popover-open {
+        transform: translateY(10px) scale(0.98);
+      }
+    }
+  }
+  .menu button {
+    position: absolute;
+    top: 16px;
+    right: 15px;
+    margin: 0;
+  }
+  .intro {
+    display: flex;
+    align-items: center;
+    gap: 2.5ch;
+  }
+  .portrait {
+    flex: none;
+    width: 110px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+  .portrait img {
+    display: block;
+    max-width: none;
+    width: 135%;
+    height: auto;
+    margin: -5% 0 0 -13%;
+  }
+  .menu strong {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .menu p {
+    margin-top: 10px;
+    text-wrap: pretty;
+  }
+  .menu ul {
+    margin-top: 22px;
+  }
+  .menu p a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
+    text-underline-offset: 4px;
+  }
+  .menu p a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
+  .menu .source {
+    display: block;
+    width: fit-content;
+    margin: 12px -1ch -8px auto;
+    padding: 8px 1ch;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .menu .source:is(:hover, :focus-visible) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  /* Name, dotted leader, description. The whole row is the link. */
+  .menu li a {
+    display: flex;
+    align-items: baseline;
+    gap: 1ch;
+    padding-block: 4px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .menu li a::before {
+    content: "";
+    order: 1;
+    flex: 1;
+    height: 2px;
+    background: radial-gradient(circle, var(--soft) 1px, transparent 1.3px) right / 6px 2px repeat-x;
+    translate: 0 -3px;
+  }
+  .menu li a span {
+    order: 2;
+    color: var(--soft);
+  }
+  .menu b {
+    font-weight: inherit;
+  }
+  .menu li a:is(:hover, :focus-visible) :is(b, span) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .menu b svg {
+    display: none;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.5em;
+    vertical-align: -0.04em;
+    fill: currentColor;
+  }
+  @media (max-width: 760px) {
+    .menu {
+      padding: 28px 20px;
+      font-size: min(13px, 3.55vw); /* keeps the longest row on one line at 320px */
+    }
+    .menu button {
+      top: 12px;
+      right: 7px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .menu {
+      padding-top: 52px;
+    }
+    .intro {
+      gap: 1.75ch;
+    }
+    .portrait {
+      width: clamp(96px, 30vw, 120px);
+    }
+  }
+</style>

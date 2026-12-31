@@ -11,15 +11,34 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "catalog:",
+    "@astrojs/react": "catalog:",
+    "@base-ui/react": "catalog:",
+    "@chrislally/ui": "workspace:*",
+    "@fontsource-variable/schibsted-grotesk": "catalog:",
     "@fontsource/geist-mono": "catalog:",
+    "@fumadocs/astro": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/mdx": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "astro": "catalog:",
-    "suncalc": "catalog:"
+    "class-variance-authority": "catalog:",
+    "fumadocs-core": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "suncalc": "catalog:",
+    "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:"
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
     "playwright-core": "catalog:",
+    "shadcn": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "yaml": "catalog:"
   }
 }
