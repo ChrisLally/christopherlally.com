@@ -173,6 +173,12 @@ it("rejects forbidden upstream files and local workflow collisions", () => {
   expect(f.run().output).toContain("Forbidden");
   expect(f.git(f.fork, "status", "--porcelain")).toBe("");
 });
+it("checks forbidden paths before repairing a missing mirror", () => {
+  const f = fixture({ forbid: ["code"] });
+  expect(f.run().output).toContain("Forbidden upstream path: code");
+  expect(f.git(f.origin, "branch", "--list", "executor/v2")).toBe("");
+});
+
 it("repairs a missing mirror and publishes neither branch if the mirror diverged", () => {
   const f = fixture();
   expect(f.run().status).toBe(0);

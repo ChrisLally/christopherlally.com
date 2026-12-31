@@ -137,6 +137,14 @@ export async function sync(root: string, file: string, flags: Flags, pin?: strin
     report();
     return;
   }
+  for (const path of config.forbid)
+    if (tree(target, path).length) throw Error(`Forbidden upstream path: ${path}`);
+  for (const path of config.rejectCollisions) {
+    const incomingFiles = new Set(tree(target, path));
+    for (const name of tree(head, path))
+      if (incomingFiles.has(name))
+        throw Error(`Upstream also owns ${name}. Rename the fork file first.`);
+  }
   if (ancestor(target, head)) {
     console.log(`Already up to date with ${upstream} at ${short}.`);
     if (!flags.check && mirror) publish(head);
@@ -151,14 +159,6 @@ export async function sync(root: string, file: string, flags: Flags, pin?: strin
   console.log(
     `${upstream} at ${short}: ${log.length} incoming commits (${Array.from(counts, ([k, v]) => v + " " + k).join(", ")}), ${incoming.length} changed files.`,
   );
-  for (const path of config.forbid)
-    if (tree(target, path).length) throw Error(`Forbidden upstream path: ${path}`);
-  for (const path of config.rejectCollisions) {
-    const incomingFiles = new Set(tree(target, path));
-    for (const name of tree(head, path))
-      if (incomingFiles.has(name))
-        throw Error(`Upstream also owns ${name}. Rename the fork file first.`);
-  }
   const references = config.references.map(([from, to]) => {
     if (!tree(head, to).length && existsSync(resolve(root, to)) && !flags.finish)
       throw Error(`Untracked reference destination already exists: ${to}`);
@@ -207,6 +207,10 @@ export async function sync(root: string, file: string, flags: Flags, pin?: strin
     writeFileSync(marker, JSON.stringify({ file, head, branch, target, taken }));
   }
   try {
+    // Git restore cannot discard a modify/delete conflict absent from its source.
+    for (const name of conflicts().filter(preserved)) {
+      if (!tree(head, name).length) git("rm", "-f", "--", name);
+    }
     for (const path of config.preserve) {
       if (tree(head, path).length || git("ls-files", "-z", "--", path))
         git("restore", "--source=" + head, "--staged", "--worktree", "--", path);
