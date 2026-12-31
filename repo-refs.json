@@ -1,0 +1,6 @@
+{
+  "shadcn": {
+    "repository": "shadcn-ui/ui",
+    "branch": "main"
+  }
+}

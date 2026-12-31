@@ -12,7 +12,8 @@
     "check": "vp check",
     "fmt": "vp fmt",
     "ready": "vp check && vp run test && vp run --no-cache -r build",
-    "check:changed": "node packages/check-changed/src/cli.ts"
+    "check:changed": "node packages/check-changed/src/cli.ts",
+    "sync:repos": "node packages/repo-refs/src/cli.ts"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.3.0",

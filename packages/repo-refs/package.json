@@ -1,0 +1,34 @@
+{
+  "name": "@chrislally/repo-refs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Keep shallow Git reference checkouts in .repos",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChrisLally/christopherlally.com.git",
+    "directory": "packages/repo-refs"
+  },
+  "bin": {
+    "repo-refs": "dist/cli.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    "types": "./dist/index.d.mts",
+    "import": "./dist/index.mjs"
+  },
+  "scripts": {
+    "dev": "node src/cli.ts",
+    "build": "vp pack src/cli.ts src/index.ts --dts --clean",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
