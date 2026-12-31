@@ -36,8 +36,5 @@ logs/
 # AI agent worktrees
 .claude/worktrees/
 
-# Local agent instructions
-/AGENTS.md
-
 # Local project documentation
 /README.local.md
