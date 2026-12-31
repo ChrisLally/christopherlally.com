@@ -8,6 +8,7 @@ node_modules/
 .vite-plus/
 .astro/
 dist/
+/.release-*/
 dist-ssr/
 coverage/
 *.tsbuildinfo
