@@ -1,0 +1,36 @@
+---
+title: Navbar
+categories: [Navigation]
+description: A floating navigation bar with a home link, active sections and space for actions.
+---
+
+import Preview from "./_preview";
+
+## Preview
+
+<Preview client:visible />
+
+## Usage
+
+Pass your site name, logo and links. Set `current` to `"page"` for the current route or `true` for its parent section. Use `homeCurrent` on the homepage. Set `newTab` to `true` on a link to open it in a new tab.
+
+```tsx
+import { Box } from "lucide-react";
+import { Navbar } from "@/components/ui/navbar";
+
+<Navbar
+  name="Acme"
+  logo={<Box size={22} />}
+  homeHref="/"
+  links={[
+    { label: "Docs", href: "/docs", current: "page" },
+    { label: "Tools", href: "/tools" },
+  ]}
+>
+  <a href="/account">Account</a>
+</Navbar>
+```
+
+Use `leading` for a control before the links. A divider separates it from the sections. Children appear on the right. Keep these actions compact on narrow screens, where the name is visually hidden and the links scroll horizontally.
+
+The bar uses your shadcn theme. Wrap it in a sticky header to keep it in view while scrolling.

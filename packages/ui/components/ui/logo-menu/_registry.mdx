@@ -1,0 +1,37 @@
+---
+title: Logo menu
+categories: [Navigation]
+description: Open a menu of project links from a logo and name in your header.
+dependencies:
+  - "@base-ui/react"
+  - lucide-react
+---
+
+import Preview from "./_preview";
+
+## Preview
+
+<Preview client:load />
+
+## Usage
+
+Pass a decorative logo, the visible project name and a list of links. Include a home link if the menu replaces a link to your homepage.
+
+```tsx
+import { BookOpen, Box, House } from "lucide-react";
+import { LogoMenu } from "@/components/ui/logo-menu";
+
+<LogoMenu
+  name="Acme"
+  logo={<Box size={24} />}
+  links={[
+    { label: "Home", href: "/", icon: <House /> },
+    { label: "Docs", href: "/docs", icon: <BookOpen /> },
+    { label: "GitHub", href: "https://github.com/acme", external: true },
+  ]}
+/>;
+```
+
+Each link needs a unique `href` and a `label`. The optional `external` flag adds an arrow. Links open in the same tab.
+
+Focus the logo and press Enter to open the menu. Use the arrow keys to move between links and Escape to close.
